@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TU40M 键盘配置</title>
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
-<link rel="stylesheet" href="keyboard.css?v=8">
+<link rel="stylesheet" href="keyboard.css?v=9">
 <body class="app"><main>
 <header class="app-header"><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
@@ -40,31 +40,43 @@
 <details open><summary>最近 20 条按键事件</summary><div class="scroll"><table class="tester-events"><thead><tr><th>事件</th><th>code</th><th>key</th><th>location</th></tr></thead><tbody id="tester-events"></tbody></table></div></details>
 <p class="state">仅测试浏览器收到的系统事件，不能区分不同键盘或验证 Fn、灯光等内部功能。测试记录只保存在当前页面内存中。</p>
 </section>
-<div id="rgb-panel" hidden><section class="card"><h2>RGB 灯效</h2>
-<p>背光按预设和分区设置，底灯单独设置。</p>
-<nav class="toolbar">
-<label>灯光 <select class="select" id="rgb-target"><option value="backlight">按键背光</option><option value="underglow">底灯</option></select></label>
-<label id="rgb-preset-field">预设 <select class="select" id="rgb-preset"></select></label>
-<label id="rgb-zone-field">分区 <select class="select" id="rgb-zone"></select></label>
-<label>灯效 <select class="select" id="rgb-effect"></select></label>
-<label id="rgb-speed-field">速度 <select class="select" id="rgb-speed"><option value="0">慢</option><option value="1" selected>中</option><option value="2">快</option></select></label>
-<label id="rgb-dir-field">方向 <select class="select" id="rgb-dir"><option value="0">顺时针</option><option value="1">逆时针</option></select></label>
-<label id="rgb-color-field">颜色 <input class="input" id="rgb-color" type="color" value="#26c897"></label>
-<label id="rgb-color2-field" hidden>第二色 <input class="input" id="rgb-color2" type="color" value="#4569eb"></label>
-<label id="rgb-brightness-field">亮度 <input class="input" id="rgb-brightness" type="number" min="0" max="100" value="70" required>%</label>
-<button id="rgb-save" class="button primary" disabled>写入 RGB</button>
+<div id="rgb-panel" hidden>
+<section class="card rgb-card">
+<div class="assignment-heading"><h2>RGB 灯效</h2></div>
+<nav class="tabs key-groups rgb-tabs" aria-label="灯光类型">
+<button type="button" class="tab" data-rgb-target="backlight" aria-pressed="true">按键背光</button>
+<button type="button" class="tab" data-rgb-target="underglow" aria-pressed="false">底灯</button>
 </nav>
-<div id="rgb-zones"><p>点击上方键盘选择矩阵位置。颜色为本地预设草稿，不代表设备读回值。</p><label>当前按键 <strong id="selected-rgb-key">R0 C0</strong> <select id="selected-zone" class="select"></select></label></div>
-<p id="rgb-status" class="state" role="status">连接键盘后可写入灯效。</p></section>
-<section class="card"><h2>RGB 指示灯</h2>
-<nav class="toolbar"><button class="button" id="indicator-read" disabled>读取指示灯</button>
-<label>事件 <select class="select" id="indicator-slot" disabled></select></label>
-<label><input class="input" id="indicator-on" type="checkbox" disabled>启用</label>
-<label>灯位 <input class="input" id="indicator-position" type="number" min="0" max="127" required disabled></label>
-<label>颜色 <input class="input" id="indicator-color" type="color" value="#26c897" disabled></label>
-<label>亮度 <input class="input" id="indicator-level" type="number" min="0" max="100" value="70" required disabled>%</label>
-<button id="indicator-save" class="button primary" disabled>写入指示灯</button></nav>
-<p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p></section>
+<select id="rgb-target" hidden aria-hidden="true" tabindex="-1"><option value="backlight">按键背光</option><option value="underglow">底灯</option></select>
+<div id="rgb-zones" class="rgb-scope">
+<div class="rgb-grid">
+<label class="rgb-field" id="rgb-preset-field"><span>预设</span><select class="select" id="rgb-preset"></select></label>
+<label class="rgb-field" id="rgb-zone-field"><span>编辑分区</span><select class="select" id="rgb-zone"></select></label>
+<label class="rgb-field"><span>当前按键 <strong id="selected-rgb-key">R0 C0</strong></span><select id="selected-zone" class="select"></select></label>
+</div>
+<p class="rgb-hint">点击上方键帽可选择按键并分配分区。颜色仅为本地预设草稿，不代表设备读回值。</p>
+</div>
+<div class="rgb-grid rgb-parameters">
+<label class="rgb-field"><span>灯效</span><select class="select" id="rgb-effect"></select></label>
+<label class="rgb-field" id="rgb-speed-field"><span>速度</span><select class="select" id="rgb-speed"><option value="0">慢</option><option value="1" selected>中</option><option value="2">快</option></select></label>
+<label class="rgb-field" id="rgb-dir-field"><span>方向</span><select class="select" id="rgb-dir"><option value="0">顺时针</option><option value="1">逆时针</option></select></label>
+<label class="rgb-field" id="rgb-color-field"><span>颜色</span><input class="input" id="rgb-color" type="color" value="#26c897"></label>
+<label class="rgb-field" id="rgb-color2-field" hidden><span>第二色</span><input class="input" id="rgb-color2" type="color" value="#4569eb"></label>
+<label class="rgb-field" id="rgb-brightness-field"><span>亮度 (%)</span><input class="input" id="rgb-brightness" type="number" min="0" max="100" value="70" required></label>
+</div>
+<div class="rgb-footer"><p id="rgb-status" class="state" role="status">连接键盘后可写入灯效。</p><button id="rgb-save" class="button primary" disabled>写入 RGB</button></div>
+</section>
+<section class="card rgb-card">
+<div class="assignment-heading"><h2>RGB 指示灯</h2><button class="button" id="indicator-read" disabled>读取指示灯</button></div>
+<div class="rgb-grid rgb-parameters">
+<label class="rgb-field"><span>事件</span><select class="select" id="indicator-slot" disabled></select></label>
+<label class="rgb-field"><span>灯位</span><input class="input" id="indicator-position" type="number" min="0" max="127" required disabled></label>
+<label class="rgb-field"><span>状态</span><span class="rgb-checkbox"><input id="indicator-on" type="checkbox" disabled>启用</span></label>
+<label class="rgb-field"><span>颜色</span><input class="input" id="indicator-color" type="color" value="#26c897" disabled></label>
+<label class="rgb-field"><span>亮度 (%)</span><input class="input" id="indicator-level" type="number" min="0" max="100" value="70" required disabled></label>
+</div>
+<div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
+</section>
 </div></main>
-<script type="module" src="app.mjs?v=8"></script>
+<script type="module" src="app.mjs?v=9"></script>
 </body></html>

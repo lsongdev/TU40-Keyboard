@@ -397,7 +397,14 @@ function rgbFields() {
   byId('rgb-brightness-field').hidden = keys && !solid;
   byId('rgb-color2-field').hidden = keys || solid;
 }
+const rgbTabs = [...document.querySelectorAll('[data-rgb-target]')];
+for (const button of rgbTabs) button.onclick = () => {
+  if (busy || target.value === button.dataset.rgbTarget) return;
+  target.value = button.dataset.rgbTarget;
+  target.onchange();
+};
 target.onchange = () => {
+  for (const button of rgbTabs) button.setAttribute('aria-pressed', String(button.dataset.rgbTarget === target.value));
   const names = target.value === 'backlight' ? ['常亮', '彩虹'] : ['常亮', '渐变', '呼吸', '跑马灯', '跟随'];
   effect.replaceChildren(...names.map((name, index) => new Option(name, index)));
   if (target.value === 'backlight') preset.onchange();

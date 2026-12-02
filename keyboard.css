@@ -77,3 +77,23 @@ body.app main #tester-panel[hidden]{display:none}
 .tester-dot.unavailable,.keycap.test-unavailable .cap{opacity:.45;border-style:dashed}
 .tester-events{width:100%;text-align:left;font-family:ui-monospace,monospace}
 .tester-events td,.tester-events th{padding:5px 8px;overflow-wrap:anywhere}
+
+/* RGB settings: selection scope, parameters and write actions. */
+body.app main #rgb-panel[hidden],body.app main #rgb-panel [hidden]{display:none!important}
+body.app main .rgb-card .assignment-heading{margin-bottom:12px}
+body.app main .rgb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
+body.app main .rgb-field{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;margin:0}
+body.app main .rgb-field > span:first-child{font-size:13px;font-weight:600;color:var(--color-text-muted)}
+body.app main .rgb-field > select,body.app main .rgb-field > input{box-sizing:border-box;width:100%;min-width:0;height:38px;margin:0;padding:6px 10px;border:1px solid var(--color-border-strong);border-radius:var(--radius-sm,6px);background:var(--color-surface-subtle);color:var(--color-text);font:inherit}
+body.app main .rgb-field > input[type="color"]{padding:4px;cursor:pointer}
+body.app main .rgb-field > :disabled{cursor:default}
+body.app main .rgb-field > :focus-visible{outline:2px solid var(--color-primary,#2563eb);outline-offset:2px}
+body.app main .rgb-checkbox{box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:38px;margin:0}
+body.app main .rgb-checkbox input{margin:0;accent-color:var(--color-primary)}
+body.app main .rgb-scope{margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--color-border-strong)}
+body.app main .rgb-hint{font-size:12px;color:var(--color-text-muted);margin:10px 0 0}
+body.app main .rgb-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--color-border-strong)}
+body.app main .rgb-footer .state{flex:1 1 180px;margin:0;min-height:0;font-size:13px}
+body.app main .rgb-footer button,body.app main .rgb-card .assignment-heading button{flex:0 0 auto;width:auto;min-height:38px;margin:0}
+@media(max-width:620px){body.app main .rgb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:350px){body.app main .rgb-grid{grid-template-columns:minmax(0,1fr)}}
