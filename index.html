@@ -19,7 +19,7 @@
 <section id="keymap-panel" class="card">
 <div class="assignment-heading"><h2>Keymap</h2><span>当前按键 <strong id="selected-key-name">—</strong> <small id="selected-key">R0 C0</small></span></div>
 <div class="layout-toolbar keymap-context" aria-label="Keymap 配置选择">
-<div class="choice-row" id="profile-field"><span>Profile</span><div class="choice-buttons" id="slot-buttons" role="group" aria-label="Profile"></div></div>
+<div class="choice-row" id="profile-field"><span>Profile</span><div class="choice-buttons"><div class="choice-buttons" id="slot-buttons" role="group" aria-label="Profile"></div><button type="button" class="button choice-button" id="restore" title="导入备份">导入</button><button type="button" class="button choice-button" id="backup" title="导出备份">导出</button><input class="input" id="file" type="file" accept=".json" hidden></div></div>
 <div class="choice-row" id="layer-field"><span>Layer</span><div class="choice-buttons" id="layer-buttons" role="group" aria-label="Layer"></div></div>
 </div>
 <nav id="key-groups" class="tabs key-groups" aria-label="功能分类"></nav>
@@ -27,8 +27,6 @@
 <details><summary>高级 · 原始键码</summary><label>十六进制 <input class="input key" id="selected-code" pattern="[0-9a-fA-F]{1,4}" maxlength="4" required disabled></label></details>
 <details><summary>旋钮键码</summary><div class="scroll"><div id="rotary" class="rotary"></div></div></details></section>
 <section id="profile-actions" class="card"><h2>Profile 管理</h2><div class="toolbar">
-<button class="button" id="backup">导出备份</button>
-<button class="button" id="restore">导入备份</button><input class="input" id="file" type="file" accept=".json" hidden>
 <button id="save" class="button primary">写入键盘</button>
 </div><p class="state">分配按键会更新当前草稿，写入键盘后生效。</p></section>
 <section id="macro-panel" class="card" hidden>
