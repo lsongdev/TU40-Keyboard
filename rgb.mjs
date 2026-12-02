@@ -14,26 +14,42 @@ export function hsv(hex, brightness = 100) {
     Math.round(max * 255 * brightness / 100)];
 }
 
-export function backlight(preset, effect, speed, direction, color, brightness) {
+export function backlight(preset, zones) {
   const frame = new Uint8Array(513);
   const view = new DataView(frame.buffer);
-  frame.set([preset, 76, 169, 1, 1, 1, 255]);
+  frame.set([preset, 76, 169, 0, 0, 1, 255]);
   frame.fill(255, 9, 19);
-  view.setUint16(9, 32, true);
-  const solid = effect === 0;
-  frame.set(solid ? [0, 48, 0] : [1, 48, 0, speed, direction], 33);
-  const [hue, saturation, value] = hsv(color, brightness);
-  let offset = solid ? 44 : 46;
-  for (let index = 0; index < 48; index++) {
-    view.setUint16(offset, index * 512 + hue, true);
-    offset += 2;
-    if (solid) {
-      frame.set([saturation, value], offset);
+  let offset = 33;
+  zones.forEach(({ keys, effect, speed, direction, color, brightness }, zone) => {
+    if (!keys.length) return;
+    frame[3]++;
+    frame[4] |= 1 << zone;
+    view.setUint16(9 + zone * 2, offset - 1, true);
+    const solid = effect === 0;
+    frame.set(solid ? [0, keys.length, 0] : [1, keys.length, 0, speed, direction], offset);
+    offset += solid ? 11 : 13;
+    const [hue, saturation, value] = hsv(color, brightness);
+    for (const index of keys) {
+      view.setUint16(offset, index * 512 + hue, true);
       offset += 2;
+      if (solid) {
+        frame.set([saturation, value], offset);
+        offset += 2;
+      }
     }
-  }
+  });
   view.setUint16(7, offset, true);
   return frame;
+}
+
+export function updateIndicator(original, index, enabled, position, color, brightness) {
+  const next = original.slice();
+  const offset = 1 + index * 4;
+  if (next.length !== 109 || !Number.isInteger(index) || index < 0 || offset + 3 >= next.length ||
+      !Number.isInteger(position) || position < 0 || position > 127) throw Error('指示灯槽位或位置无效');
+  const [hue, saturation, value] = hsv(color, brightness);
+  next.set([(enabled ? 128 : 0) | position, Math.round(hue * 255 / 360), saturation, value], offset);
+  return next;
 }
 
 export function underglow(effect, speed, colors, brightness) {

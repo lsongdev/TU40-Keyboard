@@ -1,6 +1,6 @@
 import { labels, words, readCommands, writeCommands, send, read } from './protocol.mjs';
 
-import { backlight, underglow, rgbCommands } from './rgb.mjs';
+import { backlight, underglow, rgbCommands, updateIndicator } from './rgb.mjs';
 
 const byId = id => document.getElementById(id);
 const { connect, slot, layer, load, backup, restore, file, save, status, matrix, rotary } =
@@ -9,7 +9,7 @@ for (let i = 0; i < 4; i++) {
   slot.add(new Option(String(i + 1), i));
   layer.add(new Option(String(i + 1), i));
 }
-let device, layout, draft, busy = false;
+let device, layout, draft, indicatorBytes, busy = false;
 const bank = () => Number(slot.value);
 const page = () => Number(layer.value);
 const report = message => { status.textContent = message; };
@@ -19,6 +19,10 @@ const valid = () => !document.querySelector('.key:invalid');
 function controls() {
   connect.disabled = busy;
   byId('rgb-save').disabled = busy || !ready();
+  byId('indicator-read').disabled = busy || !ready();
+  for (const id of ['slot', 'on', 'position', 'color', 'level', 'save']) {
+    byId('indicator-' + id).disabled = busy || !ready() || !indicatorBytes;
+  }
   for (const element of [load, slot, restore]) element.disabled = busy || !ready();
   layer.disabled = busy || !draft;
   for (const input of document.querySelectorAll('.key')) input.disabled = busy || !draft;
@@ -78,7 +82,7 @@ connect.onclick = () => operation(async () => {
   if (ready()) {
     await device.close();
     device = undefined;
-    draft = undefined;
+    draft = indicatorBytes = undefined;
     connect.textContent = '连接键盘';
     render();
     report('已断开');
@@ -103,7 +107,7 @@ connect.onclick = () => operation(async () => {
 
 navigator.hid?.addEventListener('disconnect', event => {
   if (event.device !== device) return;
-  device = draft = undefined;
+  device = draft = indicatorBytes = undefined;
   connect.textContent = '连接键盘';
   render();
   report('键盘已拔出');
@@ -150,13 +154,57 @@ file.onchange = () => operation(async () => {
   report('已载入草稿。点击写入键盘后生效。');
 });
 const target = byId('rgb-target'), effect = byId('rgb-effect'), preset = byId('rgb-preset');
+const zonePick = byId('rgb-zone');
 const speed = byId('rgb-speed'), direction = byId('rgb-dir'), brightness = byId('rgb-brightness');
 const color = byId('rgb-color'), second = byId('rgb-color2'), rgbStatus = byId('rgb-status');
 for (let i = 1; i <= 16; i++) preset.add(new Option(String(i), i));
 
+const presets = Array.from({ length: 16 }, () => ({
+  assignment: Array(48).fill(0),
+  zones: Array.from({ length: 5 }, () => ({ effect: 0, speed: 1, direction: 0, color: '#26c897', brightness: 70 })),
+}));
+const activePreset = () => presets[Number(preset.value) - 1];
+const activeZone = () => activePreset().zones[Number(zonePick.value)];
+for (let i = 0; i < 5; i++) zonePick.add(new Option(String(i + 1), i));
+const grid = byId('rgb-grid');
+const assignments = Array.from({ length: 48 }, (_, index) => {
+  const label = document.createElement('label');
+  label.textContent = `R${Math.floor(index / 12)} C${index % 12}`;
+  const select = document.createElement('select');
+  for (let i = 0; i < 5; i++) select.add(new Option(`分区 ${i + 1}`, i));
+  select.onchange = () => { activePreset().assignment[index] = Number(select.value); };
+  label.append(select);
+  grid.append(label);
+  return select;
+});
+function loadZone() {
+  const zone = activeZone();
+  effect.value = zone.effect;
+  speed.value = zone.speed;
+  direction.value = zone.direction;
+  color.value = zone.color;
+  brightness.value = zone.brightness;
+  rgbFields();
+}
+preset.onchange = () => {
+  assignments.forEach((select, index) => { select.value = activePreset().assignment[index]; });
+  loadZone();
+};
+zonePick.onchange = loadZone;
+for (const [field, key] of [[effect, 'effect'], [speed, 'speed'], [direction, 'direction'],
+  [color, 'color'], [brightness, 'brightness']]) {
+  field.addEventListener('change', () => {
+    if (target.value === 'backlight' && field.validity.valid) {
+      activeZone()[key] = key === 'color' ? field.value : Number(field.value);
+    }
+  });
+}
+
 function rgbFields() {
   const keys = target.value === 'backlight', solid = Number(effect.value) === 0;
   byId('rgb-preset-field').hidden = !keys;
+  byId('rgb-zone-field').hidden = !keys;
+  byId('rgb-zones').hidden = !keys;
   byId('rgb-dir-field').hidden = !keys || solid;
   byId('rgb-speed-field').hidden = solid;
   byId('rgb-color-field').hidden = keys && !solid;
@@ -166,7 +214,8 @@ function rgbFields() {
 target.onchange = () => {
   const names = target.value === 'backlight' ? ['常亮', '彩虹'] : ['常亮', '渐变', '呼吸', '跑马灯', '跟随'];
   effect.replaceChildren(...names.map((name, index) => new Option(name, index)));
-  rgbFields();
+  if (target.value === 'backlight') preset.onchange();
+  else rgbFields();
 };
 effect.onchange = rgbFields;
 target.onchange();
@@ -181,12 +230,78 @@ byId('rgb-save').onclick = () => {
     try {
       const mode = Number(effect.value), level = brightness.valueAsNumber;
       const data = keys
-        ? backlight(Number(preset.value), mode, Number(speed.value), Number(direction.value), color.value, level)
+        ? backlight(Number(preset.value), activePreset().zones.map((zone, index) => ({
+          ...zone,
+          keys: activePreset().assignment.flatMap((assigned, key) => assigned === index ? [key] : []),
+        })))
         : underglow(mode, Number(speed.value), mode ? [color.value, second.value] : [color.value], level);
       await send(device, rgbCommands[target.value], data);
       rgbStatus.textContent = '灯效已发送。请观察键盘，确认所选灯效生效。';
     } catch (error) {
       rgbStatus.textContent = `发送失败：${error.message}`;
+    }
+  });
+};
+const indicatorSlot = byId('indicator-slot'), indicatorOn = byId('indicator-on');
+const indicatorPosition = byId('indicator-position'), indicatorColor = byId('indicator-color');
+const indicatorLevel = byId('indicator-level'), indicatorStatus = byId('indicator-status');
+const indicatorNames = { 1: 'Caps Lock', 2: 'Scroll Lock', 3: 'Num Lock', 4: '第 1 层', 5: '第 2 层',
+  6: '第 3 层', 7: '第 4 层', 12: '蓝牙 1', 13: '蓝牙 2', 14: '蓝牙 3',
+  16: '配列 1', 17: '配列 2', 18: '配列 3', 19: '配列 4' };
+for (const [index, name] of Object.entries(indicatorNames)) indicatorSlot.add(new Option(name, index));
+function showIndicator() {
+  const offset = 1 + Number(indicatorSlot.value) * 4;
+  const [flags, hue, saturation, value] = indicatorBytes.slice(offset, offset + 4);
+  indicatorOn.checked = Boolean(flags & 128);
+  indicatorPosition.value = flags & 127;
+  indicatorLevel.value = Math.round(value * 100 / 255);
+  const h = hue / 255 * 6, chroma = saturation / 255;
+  const hex = [5, 3, 1].map(part => {
+    const k = (part + h) % 6;
+    return Math.round(255 * (1 - chroma * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0');
+  }).join('');
+  indicatorColor.value = '#' + hex;
+}
+indicatorSlot.onchange = showIndicator;
+byId('indicator-read').onclick = () => operation(async () => {
+  const selected = device;
+  indicatorStatus.textContent = '正在读取指示灯…';
+  try {
+    const bytes = await read(selected, rgbCommands.readIndicators);
+    if (bytes.length !== 109 || device !== selected) throw Error('响应长度异常或设备已断开');
+    indicatorBytes = bytes;
+    showIndicator();
+    indicatorStatus.textContent = '已读取指示灯设置。';
+  } catch (error) {
+    indicatorBytes = undefined;
+    indicatorStatus.textContent = error.message;
+  }
+});
+byId('indicator-save').onclick = () => {
+  if (!indicatorPosition.reportValidity() || !indicatorLevel.reportValidity()) return;
+  const position = indicatorPosition.valueAsNumber;
+  const originalPosition = indicatorBytes[1 + Number(indicatorSlot.value) * 4] & 127;
+  if (indicatorOn.checked && ![1, 2, 3, 4, 12].includes(position) && position !== originalPosition) {
+    indicatorStatus.textContent = 'TU40M 指示灯位置为 1、2、3、4 或 12。';
+    return;
+  }
+  operation(async () => {
+    const selected = device;
+    indicatorStatus.textContent = '正在写入并回读指示灯…';
+    try {
+      const next = updateIndicator(indicatorBytes, Number(indicatorSlot.value), indicatorOn.checked,
+        position, indicatorColor.value, indicatorLevel.valueAsNumber);
+      await send(selected, rgbCommands.indicators, next);
+      await new Promise(resolve => setTimeout(resolve, 200));
+      const actual = await read(selected, rgbCommands.readIndicators);
+      if (device !== selected || actual.length !== 109) throw Error('回读失败');
+      indicatorBytes = actual;
+      showIndicator();
+      indicatorStatus.textContent = actual.every((value, index) => value === next[index])
+        ? '指示灯已写入，回读一致。' : '回读与写入内容不同，页面已显示设备当前值。';
+    } catch (error) {
+      indicatorBytes = undefined;
+      indicatorStatus.textContent = `请重新读取指示灯。 ${error.message}`;
     }
   });
 };
