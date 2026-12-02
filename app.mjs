@@ -2,7 +2,18 @@ import { labels, words, readCommands, writeCommands, send, read } from './protoc
 
 import { backlight, underglow, rgbCommands, updateIndicator } from './rgb.mjs';
 
+import { html, render as mount } from 'https://lsong.org/scripts/react/index.js';
+import { Keyboard, loadLayout } from './keyboard.mjs';
+
 const byId = id => document.getElementById(id);
+const geometry = await loadLayout('./layouts/matrix.json');
+let selectedKey = 0, mode = 'keymap';
+const layoutPicker = byId('physical-layout');
+for (const [index, name] of labels.entries()) layoutPicker.add(new Option(name, index));
+const keyInput = byId('selected-code');
+const keyZone = byId('selected-zone');
+for (let i = 0; i < 5; i++) keyZone.add(new Option(`分区 ${i + 1}`, i));
+const hexCode = value => value.toString(16).toUpperCase().padStart(4, '0');
 const { connect, slot, layer, load, backup, restore, file, save, status, matrix, rotary } =
   Object.fromEntries(['connect', 'slot', 'layer', 'load', 'backup', 'restore', 'file', 'save', 'status', 'matrix', 'rotary'].map(id => [id, byId(id)]));
 for (let i = 0; i < 4; i++) {
@@ -24,13 +35,16 @@ function controls() {
     byId('indicator-' + id).disabled = busy || !ready() || !indicatorBytes;
   }
   for (const element of [load, slot, restore]) element.disabled = busy || !ready();
-  layer.disabled = busy || !draft;
+  layoutPicker.disabled = busy || ready();
+  keyZone.disabled = busy || target.value !== 'backlight';
+  layer.disabled = busy || !draft || !valid();
   for (const input of document.querySelectorAll('.key')) input.disabled = busy || !draft;
   backup.disabled = save.disabled = busy || !ready() || !draft || !valid();
 }
 
 function render() {
-  matrix.replaceChildren();
+  redrawKeyboard();
+  keyInput.value = draft ? hexCode(draft[page() * 48 + selectedKey]) : '';
   rotary.replaceChildren();
   function add(parent, title, index) {
     const label = document.createElement('label');
@@ -48,10 +62,60 @@ function render() {
     label.append(input);
     parent.append(label);
   }
-  for (let i = 0; i < 48; i++) add(matrix, `R${Math.floor(i / 12)} C${i % 12}`, page() * 48 + i);
   for (let i = 0; i < 6; i++) add(rotary, `旋钮 ${Math.floor(i / 3) + 1} · ${['左旋', '按压', '右旋'][i % 3]}`, 192 + page() * 6 + i);
   controls();
 }
+
+function redrawKeyboard() {
+  const preset = activePreset();
+  mount(html`<${Keyboard} layout=${geometry} mode=${mode} selected=${selectedKey}
+    codes=${draft?.slice(page() * 48, page() * 48 + 48)}
+    colors=${preset.assignment.map(zone => preset.zones[zone].color)}
+    zones=${preset.assignment} target=${target.value}
+    onSelect=${index => {
+      if (busy || (mode === 'keymap' && !valid())) return;
+      selectedKey = index;
+      keyInput.value = draft ? hexCode(draft[page() * 48 + index]) : '';
+      keyZone.value = String(activePreset().assignment[index]);
+      if (mode === 'rgb' && target.value === 'backlight') {
+        zonePick.value = keyZone.value;
+        loadZone();
+      }
+      redrawKeyboard();
+      controls();
+    }}/>`, matrix);
+  byId('selected-key').textContent = `R${Math.floor(selectedKey / 12)} C${selectedKey % 12}`;
+  byId('selected-rgb-key').textContent = byId('selected-key').textContent;
+  keyZone.value = String(preset.assignment[selectedKey]);
+}
+
+function switchMode(next) {
+  if (busy || !valid()) return;
+  mode = next;
+  byId('keymap-panel').hidden = next !== 'keymap';
+  byId('rgb-panel').hidden = next !== 'rgb';
+  byId('layer-field').hidden = next !== 'keymap';
+  for (const name of ['keymap', 'rgb']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
+  redrawKeyboard();
+}
+byId('tab-keymap').onclick = () => switchMode('keymap');
+byId('tab-rgb').onclick = () => switchMode('rgb');
+keyInput.oninput = () => {
+  if (draft && keyInput.validity.valid) {
+    draft[page() * 48 + selectedKey] = parseInt(keyInput.value, 16);
+    redrawKeyboard();
+  }
+  controls();
+};
+keyZone.onchange = () => {
+  activePreset().assignment[selectedKey] = Number(keyZone.value);
+  zonePick.value = keyZone.value;
+  loadZone();
+  redrawKeyboard();
+};
+layoutPicker.onchange = () => {
+  byId('layout-note').textContent = labels[Number(layoutPicker.value)] + '：物理布局待核实，当前使用电气矩阵视图。';
+};
 
 async function operation(action) {
   busy = true;
@@ -96,6 +160,8 @@ connect.onclick = () => operation(async () => {
     const reply = await read(selected, 39);
     if (reply.length < 1 || !labels[reply[0]]) throw Error('未知配列类型');
     layout = reply[0];
+    layoutPicker.value = String(layout);
+    layoutPicker.onchange();
     device = selected;
   } catch (error) {
     await selected.close();
@@ -166,17 +232,6 @@ const presets = Array.from({ length: 16 }, () => ({
 const activePreset = () => presets[Number(preset.value) - 1];
 const activeZone = () => activePreset().zones[Number(zonePick.value)];
 for (let i = 0; i < 5; i++) zonePick.add(new Option(String(i + 1), i));
-const grid = byId('rgb-grid');
-const assignments = Array.from({ length: 48 }, (_, index) => {
-  const label = document.createElement('label');
-  label.textContent = `R${Math.floor(index / 12)} C${index % 12}`;
-  const select = document.createElement('select');
-  for (let i = 0; i < 5; i++) select.add(new Option(`分区 ${i + 1}`, i));
-  select.onchange = () => { activePreset().assignment[index] = Number(select.value); };
-  label.append(select);
-  grid.append(label);
-  return select;
-});
 function loadZone() {
   const zone = activeZone();
   effect.value = zone.effect;
@@ -187,8 +242,8 @@ function loadZone() {
   rgbFields();
 }
 preset.onchange = () => {
-  assignments.forEach((select, index) => { select.value = activePreset().assignment[index]; });
   loadZone();
+  redrawKeyboard();
 };
 zonePick.onchange = loadZone;
 for (const [field, key] of [[effect, 'effect'], [speed, 'speed'], [direction, 'direction'],
@@ -196,6 +251,7 @@ for (const [field, key] of [[effect, 'effect'], [speed, 'speed'], [direction, 'd
   field.addEventListener('change', () => {
     if (target.value === 'backlight' && field.validity.valid) {
       activeZone()[key] = key === 'color' ? field.value : Number(field.value);
+      redrawKeyboard();
     }
   });
 }
@@ -205,6 +261,7 @@ function rgbFields() {
   byId('rgb-preset-field').hidden = !keys;
   byId('rgb-zone-field').hidden = !keys;
   byId('rgb-zones').hidden = !keys;
+  keyZone.disabled = busy || !keys;
   byId('rgb-dir-field').hidden = !keys || solid;
   byId('rgb-speed-field').hidden = solid;
   byId('rgb-color-field').hidden = keys && !solid;
@@ -216,6 +273,8 @@ target.onchange = () => {
   effect.replaceChildren(...names.map((name, index) => new Option(name, index)));
   if (target.value === 'backlight') preset.onchange();
   else rgbFields();
+  redrawKeyboard();
+  controls();
 };
 effect.onchange = rgbFields;
 target.onchange();

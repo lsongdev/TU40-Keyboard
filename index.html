@@ -3,45 +3,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TU40M 键盘配置</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#edf0eb;color:#17261f;font:15px system-ui}main{max-width:1040px;margin:auto;padding:48px 22px}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:22px}h1{font-size:clamp(26px,5vw,44px);margin:0;letter-spacing:-.05em}section{background:white;border:1px solid #cbd6cc;border-radius:18px;padding:22px;margin:15px 0}button,select,input{font:inherit;border:1px solid #aebfb4;border-radius:8px;padding:9px;background:white;color:inherit}button{cursor:pointer}button:disabled,select:disabled,input:disabled{opacity:.45;cursor:default}.primary{background:#18573f;color:white;border-color:#18573f}.matrix{display:grid;grid-template-columns:repeat(12,minmax(62px,1fr));gap:7px}.scroll{overflow:auto}.matrix label,.rotary label{display:grid;gap:4px;font-size:11px;color:#465f53}.matrix input,.rotary input{width:100%;font:13px ui-monospace,monospace}h2{font-size:18px;margin:0 0 14px}.rotary{display:grid;grid-template-columns:repeat(6,minmax(85px,1fr));gap:7px}.state{min-height:24px;margin:10px 0 0;color:#315749}details{margin-top:18px}p{line-height:1.55}
-</style>
-<main>
-<header><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><button id="connect" class="primary">连接键盘</button></header>
-<section><nav>
-<label>配列 <select id="slot"></select></label>
-<label>层 <select id="layer"></select></label>
-<button id="load">读取键盘</button><button id="backup">导出备份</button>
-<button id="restore">导入备份</button><input id="file" type="file" accept=".json" hidden>
-<button id="save" class="primary">写入键盘</button>
+<link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
+<link rel="stylesheet" href="keyboard.css">
+<body class="app"><main>
+<header><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><button id="connect" class="button primary">连接键盘</button></header>
+<section class="card"><nav class="toolbar">
+<label>Layout <select id="physical-layout" class="select"></select></label>
+<label>Profile <select id="slot" class="select"></select></label>
+<label id="layer-field">Layer <select id="layer" class="select"></select></label>
+</nav><nav class="tabs" aria-label="配置模式">
+<button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
+<button id="tab-rgb" class="tab" aria-selected="false">RGB</button>
 </nav><p id="status" class="state" role="status">用 USB 接入 TU42M，再连接键盘。</p></section>
-<section><h2>按键矩阵</h2><p>输入四位十六进制 TuStation 键码。行列是电气矩阵坐标。</p><div class="scroll"><div id="matrix" class="matrix"></div></div>
-<details><summary>旋钮键码</summary><div class="scroll"><div id="rotary" class="rotary"></div></div></details></section>
-<section><h2>RGB 灯效</h2>
-<p>背光按预设和分区设置，底灯单独设置。</p>
-<nav>
-<label>灯光 <select id="rgb-target"><option value="backlight">按键背光</option><option value="underglow">底灯</option></select></label>
-<label id="rgb-preset-field">预设 <select id="rgb-preset"></select></label>
-<label id="rgb-zone-field">分区 <select id="rgb-zone"></select></label>
-<label>灯效 <select id="rgb-effect"></select></label>
-<label id="rgb-speed-field">速度 <select id="rgb-speed"><option value="0">慢</option><option value="1" selected>中</option><option value="2">快</option></select></label>
-<label id="rgb-dir-field">方向 <select id="rgb-dir"><option value="0">顺时针</option><option value="1">逆时针</option></select></label>
-<label id="rgb-color-field">颜色 <input id="rgb-color" type="color" value="#26c897"></label>
-<label id="rgb-color2-field" hidden>第二色 <input id="rgb-color2" type="color" value="#4569eb"></label>
-<label id="rgb-brightness-field">亮度 <input id="rgb-brightness" type="number" min="0" max="100" value="70" required>%</label>
-<button id="rgb-save" class="primary" disabled>写入 RGB</button>
+<section class="card"><h2>Keyboard</h2><p id="layout-note">General42：物理布局待核实，当前使用电气矩阵视图。</p><div class="scroll"><div id="matrix"></div></div></section>
+<section id="keymap-panel" class="card"><h2>Keymap</h2>
+<nav class="toolbar">
+<button class="button" id="load">读取键盘</button><button class="button" id="backup">导出备份</button>
+<button class="button" id="restore">导入备份</button><input class="input" id="file" type="file" accept=".json" hidden>
+<button id="save" class="button primary">写入键盘</button>
 </nav>
-<details id="rgb-zones"><summary>逐键分区</summary><p>为每个矩阵位置选区。所选预设中的五个分区会一起写入。</p><div class="scroll"><div id="rgb-grid" class="matrix"></div></div></details>
+<p>选择矩阵位置后编辑 TuStation 原始键码（十六进制）。Shift 行为尚未解码，不提供独立编辑。</p>
+<label>当前按键 <strong id="selected-key">R0 C0</strong> <input class="input key" id="selected-code" pattern="[0-9a-fA-F]{1,4}" maxlength="4" required disabled></label>
+<details><summary>旋钮键码</summary><div class="scroll"><div id="rotary" class="rotary"></div></div></details></section>
+<div id="rgb-panel" hidden><section class="card"><h2>RGB 灯效</h2>
+<p>背光按预设和分区设置，底灯单独设置。</p>
+<nav class="toolbar">
+<label>灯光 <select class="select" id="rgb-target"><option value="backlight">按键背光</option><option value="underglow">底灯</option></select></label>
+<label id="rgb-preset-field">预设 <select class="select" id="rgb-preset"></select></label>
+<label id="rgb-zone-field">分区 <select class="select" id="rgb-zone"></select></label>
+<label>灯效 <select class="select" id="rgb-effect"></select></label>
+<label id="rgb-speed-field">速度 <select class="select" id="rgb-speed"><option value="0">慢</option><option value="1" selected>中</option><option value="2">快</option></select></label>
+<label id="rgb-dir-field">方向 <select class="select" id="rgb-dir"><option value="0">顺时针</option><option value="1">逆时针</option></select></label>
+<label id="rgb-color-field">颜色 <input class="input" id="rgb-color" type="color" value="#26c897"></label>
+<label id="rgb-color2-field" hidden>第二色 <input class="input" id="rgb-color2" type="color" value="#4569eb"></label>
+<label id="rgb-brightness-field">亮度 <input class="input" id="rgb-brightness" type="number" min="0" max="100" value="70" required>%</label>
+<button id="rgb-save" class="button primary" disabled>写入 RGB</button>
+</nav>
+<div id="rgb-zones"><p>点击上方键盘选择矩阵位置。颜色为本地预设草稿，不代表设备读回值。</p><label>当前按键 <strong id="selected-rgb-key">R0 C0</strong> <select id="selected-zone" class="select"></select></label></div>
 <p id="rgb-status" class="state" role="status">连接键盘后可写入灯效。</p></section>
-<section><h2>RGB 指示灯</h2>
-<nav><button id="indicator-read" disabled>读取指示灯</button>
-<label>事件 <select id="indicator-slot" disabled></select></label>
-<label><input id="indicator-on" type="checkbox" disabled>启用</label>
-<label>灯位 <input id="indicator-position" type="number" min="0" max="127" required disabled></label>
-<label>颜色 <input id="indicator-color" type="color" value="#26c897" disabled></label>
-<label>亮度 <input id="indicator-level" type="number" min="0" max="100" value="70" required disabled>%</label>
-<button id="indicator-save" class="primary" disabled>写入指示灯</button></nav>
+<section class="card"><h2>RGB 指示灯</h2>
+<nav class="toolbar"><button class="button" id="indicator-read" disabled>读取指示灯</button>
+<label>事件 <select class="select" id="indicator-slot" disabled></select></label>
+<label><input class="input" id="indicator-on" type="checkbox" disabled>启用</label>
+<label>灯位 <input class="input" id="indicator-position" type="number" min="0" max="127" required disabled></label>
+<label>颜色 <input class="input" id="indicator-color" type="color" value="#26c897" disabled></label>
+<label>亮度 <input class="input" id="indicator-level" type="number" min="0" max="100" value="70" required disabled>%</label>
+<button id="indicator-save" class="button primary" disabled>写入指示灯</button></nav>
 <p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p></section>
-</main>
+</div></main>
 <script type="module" src="app.mjs"></script>
-</html>
+</body></html>

@@ -1,0 +1,44 @@
+import { html } from 'https://lsong.org/scripts/react/index.js';
+
+export async function loadLayout(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw Error('Layout load failed: ' + response.status);
+  const layout = await response.json();
+  const seen = new Set();
+  if (layout.matrix?.rows !== 4 || layout.matrix?.cols !== 12 || !Array.isArray(layout.keys)) throw Error('Invalid matrix');
+  for (const key of layout.keys) {
+    const [r, c] = key.matrix;
+    if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= 4 || c < 0 || c >= 12 ||
+        ![key.x, key.y, key.w, key.h].every(Number.isFinite) || key.x < 0 || key.y < 0 || key.w <= 0 || key.h <= 0 ||
+        seen.has(r * 12 + c)) throw Error('Invalid key geometry');
+    seen.add(r * 12 + c);
+  }
+  return layout;
+}
+
+export function Keycap({ keyInfo, index, mode, selected, code, color, zone, target, onSelect }) {
+  const style = {
+    left: keyInfo.x * 100 + '%', top: keyInfo.y * 100 + '%',
+    width: keyInfo.w * 100 + '%', height: keyInfo.h * 100 + '%',
+  };
+  const rgb = mode === 'rgb' && target === 'backlight';
+  return html`<button type="button" class=${'keycap' + (selected ? ' selected' : '')}
+      style=${style} aria-pressed=${selected} aria-label=${keyInfo.label} onClick=${() => onSelect(index)}>
+    <span class="cap" style=${rgb ? {backgroundColor: color, color: '#fff', textShadow: '0 1px 3px #000'} : {}}>
+      ${mode === 'keymap' ? html`<small>${keyInfo.label}</small><strong>${code == null ? '—' : code.toString(16).toUpperCase().padStart(4, '0')}</strong>`
+        : html`<small>${keyInfo.label}</small><strong>${rgb ? 'Zone ' + (zone + 1) : '—'}</strong>`}
+    </span>
+  </button>`;
+}
+
+export function Keyboard({ layout, mode, selected, codes, colors, zones, target, onSelect }) {
+  const width = Math.max(...layout.keys.map(k => k.x + k.w));
+  const height = Math.max(...layout.keys.map(k => k.y + k.h));
+  return html`<div class="keyboard" style=${{width: width * 52 + 'px', height: height * 52 + 'px'}}>
+    ${layout.keys.map(k => {
+      const index = k.matrix[0] * layout.matrix.cols + k.matrix[1];
+      return html`<${Keycap} key=${index} keyInfo=${{...k, x:k.x/width, y:k.y/height,w:k.w/width,h:k.h/height}} index=${index}
+        mode=${mode} selected=${selected === index} code=${codes?.[index]} color=${colors[index]} zone=${zones[index]} target=${target} onSelect=${onSelect}/>`;
+    })}
+  </div>`;
+}
