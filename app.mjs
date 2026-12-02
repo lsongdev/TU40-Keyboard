@@ -287,8 +287,11 @@ for (const setting of settings) {
   });
 }
 
+const modes = ['keymap', 'rgb', 'macro', 'tester', 'settings'];
+
 function switchMode(next) {
-  if (busy || !valid()) return;
+  if (next === mode) return true;
+  if (busy || !valid()) return false;
   tester.release();
   macros.stop();
   mode = next;
@@ -300,17 +303,28 @@ function switchMode(next) {
   byId('tester-panel').hidden = next !== 'tester';
   byId('keymap-panel').hidden = next !== 'keymap';
   byId('rgb-panel').hidden = next !== 'rgb';
-  for (const name of ['keymap', 'rgb', 'macro', 'tester', 'settings']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
+  for (const name of modes) {
+    const tab = byId('tab-' + name);
+    tab.classList.toggle('active', next === name);
+    if (next === name) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
   redrawKeyboard();
   if (next === 'tester') byId('tester-capture').focus();
   if (next === 'macro') macros.activate();
   if (next === 'settings' && ready() && !storedSettings.size) operation(refreshSettings);
+  return true;
 }
-byId('tab-keymap').onclick = () => switchMode('keymap');
-byId('tab-rgb').onclick = () => switchMode('rgb');
-byId('tab-macro').onclick = () => switchMode('macro');
-byId('tab-tester').onclick = () => switchMode('tester');
-byId('tab-settings').onclick = () => switchMode('settings');
+
+function renderRoute() {
+  const requested = location.hash.slice(2);
+  const next = location.hash.startsWith('#/') && modes.includes(requested) ? requested : 'keymap';
+  if (!switchMode(next) || location.hash !== '#/' + next) {
+    history.replaceState(history.state, '', '#/' + mode);
+  }
+}
+
+window.addEventListener('hashchange', renderRoute);
 const capture = byId('tester-capture');
 capture.onclick = () => capture.focus();
 byId('tester-clear').onclick = () => { tester.clear(); redrawKeyboard(); capture.focus(); };
@@ -662,5 +676,5 @@ byId('indicator-save').onclick = () => {
   });
 };
 render();
-
 firmwareUI = setupFirmware({ operation, isBusy: () => busy });
+renderRoute();

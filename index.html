@@ -4,14 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keyboard</title>
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
-<link rel="stylesheet" href="keyboard.css?v=16">
+<link rel="stylesheet" href="keyboard.css?v=17">
 <body class="app"><main>
 <header class="app-header"><div><h1>Keyboard</h1><p>Keyboard Configurator</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
-<button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
-<button id="tab-rgb" class="tab" aria-selected="false">RGB</button>
-<button id="tab-macro" class="tab" aria-selected="false">Macro</button>
-<button id="tab-tester" class="tab" aria-selected="false">Tester</button>
-<button id="tab-settings" class="tab" aria-selected="false">Settings</button>
+<a id="tab-keymap" class="tab active" href="#/keymap" aria-current="page">Keymap</a>
+<a id="tab-rgb" class="tab" href="#/rgb">RGB</a>
+<a id="tab-macro" class="tab" href="#/macro">Macro</a>
+<a id="tab-tester" class="tab" href="#/tester">Tester</a>
+<a id="tab-settings" class="tab" href="#/settings">Settings</a>
 </nav><button id="connect" class="button primary">连接键盘</button></div></header>
 <p id="operation-error" class="state" role="alert" hidden></p>
 <section class="card" id="connection-card"><div class="layout-toolbar" aria-label="键盘配置选择">
@@ -121,5 +121,5 @@
 <div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
 </section>
 </div></main>
-<script type="module" src="app.mjs?v=22"></script>
+<script type="module" src="app.mjs?v=23"></script>
 </body></html>
