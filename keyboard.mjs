@@ -27,7 +27,7 @@ export function Keycap({ keyInfo, index, mode, selected, code, color, zone, targ
   const shifted = mode === 'keymap' ? shiftLegend(code) : '';
   const legend = keyInfo.physicalLegend || '';
   const value = mode === 'tester' ? (testKey ? keyLabel(testKey.usage) : keyInfo.label) : mode === 'keymap' ? keyLabel(code) : rgb ? 'Zone ' + (zone + 1) : '—';
-  const shortLabels = { Backspace: '⌫', Transparent: 'Trns', '背光下一模式': '背光 >', '背光上一模式': '背光 <', '底灯下一模式': '底灯 >', '底灯上一模式': '底灯 <', '背光亮度+': '背光 +', '背光亮度−': '背光 −', '底灯亮度+': '底灯 +', '底灯亮度−': '底灯 −', 'Caps Lock': 'Caps', 'Scroll Lock': 'ScrLk', 'Print Scr': 'PrtSc' };
+  const shortLabels = { Backspace: '⌫', Transparent: '▽', '背光下一模式': '背光 >', '背光上一模式': '背光 <', '底灯下一模式': '底灯 >', '底灯上一模式': '底灯 <', '背光亮度+': '背光 +', '背光亮度−': '背光 −', '底灯亮度+': '底灯 +', '底灯亮度−': '底灯 −', 'Caps Lock': 'Caps', 'Scroll Lock': 'ScrLk', 'Print Scr': 'PrtSc' };
   const display = mode !== 'rgb' ? shortLabels[value] || value : value;
   const tooltip = [legend, keyInfo.label, mode === 'tester' ? (testKey?.code || 'No system key mapping') : mode === 'keymap' ? (code == null ? 'Not loaded' : value.startsWith('0x') ? 'Unknown TU keycode: ' + value : value + ' (0x' + codeLabel + ')') : value].filter(Boolean).join(' · ');
   return html`<button type="button" class=${'keycap' + (mode === 'tester' ? ' test-' + testState : selected ? ' selected' : '')}
