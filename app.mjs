@@ -1,5 +1,7 @@
 import { labels, words, readCommands, writeCommands, send, read } from './protocol.mjs';
 
+import { backlight, underglow, rgbCommands } from './rgb.mjs';
+
 const byId = id => document.getElementById(id);
 const { connect, slot, layer, load, backup, restore, file, save, status, matrix, rotary } =
   Object.fromEntries(['connect', 'slot', 'layer', 'load', 'backup', 'restore', 'file', 'save', 'status', 'matrix', 'rotary'].map(id => [id, byId(id)]));
@@ -16,6 +18,7 @@ const valid = () => !document.querySelector('.key:invalid');
 
 function controls() {
   connect.disabled = busy;
+  byId('rgb-save').disabled = busy || !ready();
   for (const element of [load, slot, restore]) element.disabled = busy || !ready();
   layer.disabled = busy || !draft;
   for (const input of document.querySelectorAll('.key')) input.disabled = busy || !draft;
@@ -146,4 +149,45 @@ file.onchange = () => operation(async () => {
   render();
   report('已载入草稿。点击写入键盘后生效。');
 });
+const target = byId('rgb-target'), effect = byId('rgb-effect'), preset = byId('rgb-preset');
+const speed = byId('rgb-speed'), direction = byId('rgb-dir'), brightness = byId('rgb-brightness');
+const color = byId('rgb-color'), second = byId('rgb-color2'), rgbStatus = byId('rgb-status');
+for (let i = 1; i <= 16; i++) preset.add(new Option(String(i), i));
+
+function rgbFields() {
+  const keys = target.value === 'backlight', solid = Number(effect.value) === 0;
+  byId('rgb-preset-field').hidden = !keys;
+  byId('rgb-dir-field').hidden = !keys || solid;
+  byId('rgb-speed-field').hidden = solid;
+  byId('rgb-color-field').hidden = keys && !solid;
+  byId('rgb-brightness-field').hidden = keys && !solid;
+  byId('rgb-color2-field').hidden = keys || solid;
+}
+target.onchange = () => {
+  const names = target.value === 'backlight' ? ['常亮', '彩虹'] : ['常亮', '渐变', '呼吸', '跑马灯', '跟随'];
+  effect.replaceChildren(...names.map((name, index) => new Option(name, index)));
+  rgbFields();
+};
+effect.onchange = rgbFields;
+target.onchange();
+
+byId('rgb-save').onclick = () => {
+  const keys = target.value === 'backlight';
+  if (!brightness.reportValidity()) return;
+  const message = keys ? `覆盖背光预设 ${preset.value} 的整板灯效？` : '覆盖键盘的底灯灯效？';
+  if (!confirm(message)) return;
+  operation(async () => {
+    rgbStatus.textContent = '正在发送灯效…';
+    try {
+      const mode = Number(effect.value), level = brightness.valueAsNumber;
+      const data = keys
+        ? backlight(Number(preset.value), mode, Number(speed.value), Number(direction.value), color.value, level)
+        : underglow(mode, Number(speed.value), mode ? [color.value, second.value] : [color.value], level);
+      await send(device, rgbCommands[target.value], data);
+      rgbStatus.textContent = '灯效已发送。请观察键盘，确认所选灯效生效。';
+    } catch (error) {
+      rgbStatus.textContent = `发送失败：${error.message}`;
+    }
+  });
+};
 render();
