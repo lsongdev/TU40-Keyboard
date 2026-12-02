@@ -166,8 +166,6 @@ function switchMode(next) {
   byId('keymap-panel').hidden = next !== 'keymap';
   byId('profile-actions').hidden = next !== 'keymap';
   byId('rgb-panel').hidden = next !== 'rgb';
-  byId('layer-field').hidden = next !== 'keymap';
-  byId('profile-field').hidden = next !== 'keymap';
   for (const name of ['keymap', 'rgb']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
   redrawKeyboard();
 }

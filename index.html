@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TU40M 键盘配置</title>
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
-<link rel="stylesheet" href="keyboard.css?v=4">
+<link rel="stylesheet" href="keyboard.css?v=5">
 <body class="app"><main>
 <header class="app-header"><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
@@ -12,12 +12,14 @@
 </nav><button id="connect" class="button primary">连接键盘</button></div></header>
 <section class="card"><div class="layout-toolbar" aria-label="键盘配置选择">
 <div class="choice-row"><span>Layout</span><div class="choice-buttons" id="physical-layout-buttons" role="group" aria-label="Layout"></div></div>
-<div class="choice-row" id="profile-field"><span>Profile</span><div class="choice-buttons" id="slot-buttons" role="group" aria-label="Profile"></div></div>
-<div class="choice-row" id="layer-field"><span>Layer</span><div class="choice-buttons" id="layer-buttons" role="group" aria-label="Layer"></div></div>
 </div><p id="status" class="state" role="status">用 USB 接入 TU42M，再连接键盘。</p></section>
 <section class="card keyboard-card" aria-label="键盘布局"><div class="scroll"><div id="matrix" title="General42：物理布局由照片推算；灯珠映射待核实"></div></div></section>
 <section id="keymap-panel" class="card">
 <div class="assignment-heading"><h2>Keymap</h2><span>当前按键 <strong id="selected-key-name">—</strong> <small id="selected-key">R0 C0</small></span></div>
+<div class="layout-toolbar keymap-context" aria-label="Keymap 配置选择">
+<div class="choice-row" id="profile-field"><span>Profile</span><div class="choice-buttons" id="slot-buttons" role="group" aria-label="Profile"></div></div>
+<div class="choice-row" id="layer-field"><span>Layer</span><div class="choice-buttons" id="layer-buttons" role="group" aria-label="Layer"></div></div>
+</div>
 <div id="key-groups" class="key-groups" role="group" aria-label="功能分类"></div>
 <div id="key-options" class="key-options" role="group" aria-label="可分配按键"></div>
 <details><summary>高级 · 原始键码</summary><label>十六进制 <input class="input key" id="selected-code" pattern="[0-9a-fA-F]{1,4}" maxlength="4" required disabled></label></details>
@@ -53,5 +55,5 @@
 <button id="indicator-save" class="button primary" disabled>写入指示灯</button></nav>
 <p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p></section>
 </div></main>
-<script type="module" src="app.mjs?v=4"></script>
+<script type="module" src="app.mjs?v=5"></script>
 </body></html>

@@ -49,3 +49,5 @@ body.app main .key-groups{margin-bottom:16px;padding-bottom:12px;border-bottom:1
 body.app main .key-groups button,body.app main .key-options button{margin:0;min-height:36px;min-width:40px;padding:6px 10px;width:auto}
 body.app main .key-groups button[aria-pressed="true"],body.app main .key-options button[aria-pressed="true"]{background:var(--color-primary,#2563eb);border-color:var(--color-primary,#2563eb);color:var(--color-on-primary,#fff)}
 body.app main #profile-actions[hidden]{display:none}
+
+body.app main .layout-toolbar.keymap-context{margin:0 0 16px}
