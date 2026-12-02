@@ -42,7 +42,7 @@ export function Keycap({ keyInfo, index, mode, selected, code, color, zone, targ
 export function Keyboard({ layout, mode, selected, codes, colors, zones, target, testReference, testPressed, testSeen, onSelect }) {
   const width = Math.max(...layout.keys.map(k => k.x + k.w));
   const height = Math.max(...layout.keys.map(k => k.y + k.h));
-  return html`<div class="keyboard" style=${{width: width * 64 + 'px', maxWidth: '100%', minWidth: width * 42 + 'px', aspectRatio: width + ' / ' + height}}>
+  return html`<div class="keyboard" style=${{width: '100%', minWidth: width * 42 + 'px', aspectRatio: width + ' / ' + height}}>
     ${layout.keys.map(k => {
       const index = k.matrix[0] * layout.matrix.cols + k.matrix[1];
       const testKey = testReference?.get(index);
