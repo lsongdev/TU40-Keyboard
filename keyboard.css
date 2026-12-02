@@ -53,7 +53,6 @@ body.app main nav.key-groups button.tab[aria-pressed="true"]{color:var(--color-p
 body.app main nav.key-groups button.tab:focus-visible{outline:2px solid var(--color-primary,#2563eb);outline-offset:2px}
 body.app main .key-options button{margin:0;min-height:36px;min-width:40px;padding:6px 10px;width:auto}
 body.app main .key-options button[aria-pressed="true"]{background:var(--color-primary,#2563eb);border-color:var(--color-primary,#2563eb);color:var(--color-on-primary,#fff)}
-body.app main #profile-actions[hidden]{display:none}
 
 body.app main .layout-toolbar.keymap-context{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--color-border-strong)}
 body.app main .keymap-context .choice-row:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:0}
@@ -105,3 +104,9 @@ body.app main .app-header .header-actions{flex-wrap:wrap}
 body.app main .macro-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px;margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--color-border-strong)}
 body.app main .macro-slots button.choice-button{width:100%;min-width:0;min-height:36px;padding:5px 8px;margin:0}
 body.app main .macro-slots button.choice-button[aria-pressed="true"]{background:var(--color-primary,#2563eb);border-color:var(--color-primary,#2563eb);color:var(--color-on-primary,#fff);outline:none;opacity:1}
+
+/* Profile selection and actions share the same compact toolbar. */
+body.app main .keymap-context .profile-tools{gap:6px;flex-wrap:nowrap}
+body.app main .keymap-context .profile-tools button{min-width:0;white-space:nowrap}
+body.app main .keymap-context #layer-field{margin-left:auto}
+@media(max-width:580px){body.app main .keymap-context #layer-field{margin-left:0}}

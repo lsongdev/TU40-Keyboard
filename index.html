@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keyboard</title>
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
-<link rel="stylesheet" href="keyboard.css?v=11">
+<link rel="stylesheet" href="keyboard.css?v=12">
 <body class="app"><main>
 <header class="app-header"><div><h1>Keyboard</h1><p>Keyboard Configurator</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
@@ -19,16 +19,13 @@
 <section id="keymap-panel" class="card">
 <div class="assignment-heading"><h2>Keymap</h2><span>当前按键 <strong id="selected-key-name">—</strong> <small id="selected-key">R0 C0</small></span></div>
 <div class="layout-toolbar keymap-context" aria-label="Keymap 配置选择">
-<div class="choice-row" id="profile-field"><span>Profile</span><div class="choice-buttons"><div class="choice-buttons" id="slot-buttons" role="group" aria-label="Profile"></div><button type="button" class="button choice-button" id="restore" title="导入备份">导入</button><button type="button" class="button choice-button" id="backup" title="导出备份">导出</button><input class="input" id="file" type="file" accept=".json" hidden></div></div>
+<div class="choice-row" id="profile-field"><span>Profile</span><div class="choice-buttons"><div class="choice-buttons" id="slot-buttons" role="group" aria-label="Profile"></div><div class="choice-buttons profile-tools" role="group" aria-label="Profile 管理"><button type="button" class="button choice-button" id="restore" title="导入备份">导入</button><button type="button" class="button choice-button" id="backup" title="导出备份">导出</button><button type="button" id="save" class="button primary choice-button" title="保存当前 Profile 到键盘">保存</button></div><input class="input" id="file" type="file" accept=".json" hidden></div></div>
 <div class="choice-row" id="layer-field"><span>Layer</span><div class="choice-buttons" id="layer-buttons" role="group" aria-label="Layer"></div></div>
 </div>
 <nav id="key-groups" class="tabs key-groups" aria-label="功能分类"></nav>
 <div id="key-options" class="key-options" role="group" aria-label="可分配按键"></div>
 <details><summary>高级 · 原始键码</summary><label>十六进制 <input class="input key" id="selected-code" pattern="[0-9a-fA-F]{1,4}" maxlength="4" required disabled></label></details>
 <details><summary>旋钮键码</summary><div class="scroll"><div id="rotary" class="rotary"></div></div></details></section>
-<section id="profile-actions" class="card"><h2>Profile 管理</h2><div class="toolbar">
-<button id="save" class="button primary">写入键盘</button>
-</div><p class="state">分配按键会更新当前草稿，写入键盘后生效。</p></section>
 <section id="macro-panel" class="card" hidden>
 <div class="assignment-heading"><h2>Macro</h2><span id="macro-count">0 / 120</span></div>
 <div id="macro-slots" class="choice-buttons macro-slots" role="group" aria-label="宏槽"></div>
@@ -89,5 +86,5 @@
 <div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
 </section>
 </div></main>
-<script type="module" src="app.mjs?v=13"></script>
+<script type="module" src="app.mjs?v=14"></script>
 </body></html>

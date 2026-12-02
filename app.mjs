@@ -198,7 +198,6 @@ function switchMode(next) {
   byId('macro-panel').hidden = next !== 'macro';
   byId('tester-panel').hidden = next !== 'tester';
   byId('keymap-panel').hidden = next !== 'keymap';
-  byId('profile-actions').hidden = next !== 'keymap';
   byId('rgb-panel').hidden = next !== 'rgb';
   for (const name of ['keymap', 'rgb', 'macro', 'tester']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
   redrawKeyboard();
