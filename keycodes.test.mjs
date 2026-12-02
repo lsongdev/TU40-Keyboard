@@ -21,3 +21,6 @@ assert.equal(hexCode(20), '0014');
 const offered = keyGroups.flatMap(group => group.codes);
 assert.equal(new Set(offered).size, offered.length);
 assert.ok(offered.every(code => !keyLabel(code).startsWith('0x')));
+
+assert.equal(keyLabel(0x68),'M1');assert.equal(keyLabel(0xdf),'M32');
+assert.equal(keyGroups.find(g=>g.name==='宏').codes.length,32);

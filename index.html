@@ -73,6 +73,7 @@
 <label class="rgb-field" id="rgb-random-field" hidden><span>随机颜色</span><span class="rgb-checkbox"><input id="rgb-random" type="checkbox">启用</span></label>
 <label class="rgb-field" id="rgb-duration-field" hidden><span>持续时间</span><select id="rgb-duration"><option value="0">短</option><option value="1" selected>中</option><option value="2">长</option></select></label>
 <label class="rgb-field" id="rgb-color2-field" hidden><span>第二色</span><input class="input" id="rgb-color2" type="color" value="#4569eb"></label>
+<label class="rgb-field" id="rgb-extra-field" hidden><span>额外颜色（最多 14 个，空格分隔）</span><input id="rgb-extra" placeholder="#ff0000 #00ff00"></label>
 <label class="rgb-field" id="rgb-brightness-field"><span>亮度 (%)</span><input class="input" id="rgb-brightness" type="number" min="0" max="100" value="70" required></label>
 </div>
 <div class="rgb-footer"><p id="rgb-status" class="state" role="status">连接键盘后可写入灯效。</p><button id="rgb-save" class="button primary" disabled>写入 RGB</button></div>
@@ -89,5 +90,5 @@
 <div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
 </section>
 </div></main>
-<script type="module" src="app.mjs?v=11"></script>
+<script type="module" src="app.mjs?v=12"></script>
 </body></html>

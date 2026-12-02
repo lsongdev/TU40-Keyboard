@@ -43,6 +43,7 @@ export function setupMacros({getDevice,operate,isBusy}) {
   };
   el('clear').onclick=()=>{actions=[];dirty=true;render();};
   el('wait-add').onclick=()=>{const input=el('wait');if(!input.reportValidity())return;actions.push({type:3,value:input.valueAsNumber});dirty=true;render();};
+  el('record').addEventListener('mousedown',event=>{if(recorder)event.preventDefault();});
   el('record').onclick=()=>{if(recorder){stop();return;}recorder=createRecorder(actions,el('timing').checked);capture.focus();status.textContent='录制中：点击停止或离开输入区结束。';render();};
   for(const [name,type] of [['keydown',1],['keyup',2]])capture.addEventListener(name,event=>{
     if(!recorder)return;event.preventDefault();event.stopPropagation();
@@ -52,6 +53,6 @@ export function setupMacros({getDevice,operate,isBusy}) {
     if(recorder.record(type,usage,performance.now())){dirty=true;render();}
     else if(type===1&&!recorder.held.has(usage)){stop();status.textContent='已达到动作上限，录制停止。';}
   });
-  capture.addEventListener('blur',stop);window.addEventListener('blur',stop);
+  capture.addEventListener('blur',event=>{if(event.relatedTarget!==el('record'))stop();});window.addEventListener('blur',stop);
   return {render,stop,reset};
 }

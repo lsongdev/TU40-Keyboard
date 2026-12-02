@@ -38,10 +38,10 @@ export function createRecorder(actions, timing=true) {
   let last;
   function record(type,value,now) {
     if (!Number.isInteger(value) || (type===1 ? held.has(value) : !held.has(value))) return false;
-    const delay = last == null || !timing ? 0 : Math.min(15000,Math.round(now-last));
-    const add = 1 + (delay >= 2 ? 1 : 0);
+    let delay = last == null || !timing ? 0 : Math.min(15000,Math.round(now-last));
     const reserve = held.size + (type===1 ? 1 : -1);
-    if (actions.length + add + reserve > MAX_ACTIONS) return false;
+    if (type===2 && actions.length + 2 + reserve > MAX_ACTIONS) delay=0;
+    if (actions.length + 1 + (delay >= 2 ? 1 : 0) + reserve > MAX_ACTIONS) return false;
     if(delay>=2) actions.push({type:3,value:delay});
     actions.push({type,value});
     if(type===1) held.add(value); else held.delete(value);

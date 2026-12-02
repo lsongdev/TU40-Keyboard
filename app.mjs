@@ -363,10 +363,12 @@ const speed = byId('rgb-speed'), direction = byId('rgb-dir'), brightness = byId(
 const color = byId('rgb-color'), second = byId('rgb-color2'), rgbStatus = byId('rgb-status');
 for (let i = 1; i <= 16; i++) preset.add(new Option(String(i), i));
 
-const random = byId('rgb-random'), duration = byId('rgb-duration');
+const random = byId('rgb-random'), duration = byId('rgb-duration'), extra = byId('rgb-extra');
+let bottomDraft = {effect:0,speed:1,color:'#26c897',color2:'#4569eb',extra:'',brightness:70};
+function palette(a){const result=[a.color,a.color2,...a.extra.trim().split(/\s+/).filter(Boolean)];if(result.length>16||result.some(c=>!/^#[0-9a-f]{6}$/i.test(c)))throw Error('颜色列表格式无效，最多 16 色');return result;}
 const presets = Array.from({ length: 16 }, () => ({
   assignment: Array(48).fill(0),
-  zones: Array.from({ length: 5 }, () => ({ effect: 0, speed: 1, direction: 0, color: '#26c897', color2: '#4569eb', random: false, duration: 1, brightness: 70 })),
+  zones: Array.from({ length: 5 }, () => ({ effect: 0, speed: 1, direction: 0, color: '#26c897', color2: '#4569eb', extra: '', random: false, duration: 1, brightness: 70 })),
 }));
 const activePreset = () => presets[Number(preset.value) - 1];
 const activeZone = () => activePreset().zones[Number(zonePick.value)];
@@ -378,6 +380,7 @@ function loadZone() {
   direction.value = zone.direction;
   color.value = zone.color;
   second.value = zone.color2;
+  extra.value = zone.extra;
   random.checked = zone.random;
   duration.value = zone.duration;
   brightness.value = zone.brightness;
@@ -389,10 +392,11 @@ preset.onchange = () => {
 };
 zonePick.onchange = loadZone;
 for (const [field, key] of [[effect, 'effect'], [speed, 'speed'], [direction, 'direction'],
-  [color, 'color'], [second, 'color2'], [random, 'random'], [duration, 'duration'], [brightness, 'brightness']]) {
+  [color, 'color'], [second, 'color2'], [extra, 'extra'], [random, 'random'], [duration, 'duration'], [brightness, 'brightness']]) {
   field.addEventListener('change', () => {
-    if (target.value === 'backlight' && field.validity.valid) {
-      activeZone()[key] = key === 'random' ? field.checked : key.startsWith('color') ? field.value : Number(field.value);
+    if (field.validity.valid) {
+      const state=target.value === 'backlight' ? activeZone() : bottomDraft;
+      state[key] = key === 'random' ? field.checked : (key.startsWith('color') || key==='extra') ? field.value : Number(field.value);
       redrawKeyboard();
     }
     rgbFields();
@@ -413,6 +417,7 @@ function rgbFields() {
   byId('rgb-color-field').hidden = noColors;
   byId('rgb-brightness-field').hidden = noColors;
   byId('rgb-color2-field').hidden = solid || noColors;
+  byId('rgb-extra-field').hidden = solid || noColors || (keys && fx===4);
 }
 const rgbTabs = [...document.querySelectorAll('[data-rgb-target]')];
 for (const button of rgbTabs) button.onclick = () => {
@@ -425,7 +430,7 @@ target.onchange = () => {
   const names = target.value === 'backlight' ? ['常亮', '彩虹', '渐变', '呼吸', '扫描', '单点亮', '水波纹'] : ['常亮', '渐变', '呼吸', '跑马灯', '跟随'];
   effect.replaceChildren(...names.map((name, index) => new Option(name, index)));
   if (target.value === 'backlight') preset.onchange();
-  else rgbFields();
+  else {effect.value=bottomDraft.effect;speed.value=bottomDraft.speed;color.value=bottomDraft.color;second.value=bottomDraft.color2;extra.value=bottomDraft.extra;brightness.value=bottomDraft.brightness;rgbFields();}
   redrawKeyboard();
   controls();
 };
@@ -444,11 +449,11 @@ byId('rgb-save').onclick = () => {
       const data = keys
         ? backlight(Number(preset.value), activePreset().zones.map((zone, index) => ({
           ...zone,
-          colors: [zone.color, zone.color2],
+          colors: zone.effect<=1 ? [zone.color] : zone.effect===4 ? [zone.color,zone.color2] : palette(zone),
           keys: geometry.keys.map(k=>k.matrix[0]*12+k.matrix[1]).filter(key=>activePreset().assignment[key]===index),
           bounds: (()=>{const ks=geometry.keys.filter(k=>activePreset().assignment[k.matrix[0]*12+k.matrix[1]]===index);return ks.length?[Math.round(Math.min(...ks.map(k=>k.x))*8),Math.round(Math.max(...ks.map(k=>k.x+k.w))*8)]:undefined;})(),
         })))
-        : underglow(mode, Number(speed.value), mode ? [color.value, second.value] : [color.value], level);
+        : underglow(mode, Number(speed.value), mode ? palette({...bottomDraft,extra:extra.value}) : [color.value], level);
       await send(device, rgbCommands[target.value], data);
       rgbStatus.textContent = '灯效已发送。请观察键盘，确认所选灯效生效。';
     } catch (error) {
