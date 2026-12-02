@@ -3,7 +3,7 @@ import { labels, words, readCommands, writeCommands, send, read } from './protoc
 import { backlight, underglow, rgbCommands, updateIndicator } from './rgb.mjs';
 
 import { html, render as mount } from 'https://lsong.org/scripts/react/index.js';
-import { Keyboard, loadLayout } from './keyboard.mjs';
+import { Keyboard, loadLayout } from './keyboard.mjs?v=3';
 import { hexCode, keyLabel } from './keycodes.mjs';
 
 const byId = id => document.getElementById(id);

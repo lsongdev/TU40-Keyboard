@@ -27,12 +27,14 @@ export function Keycap({ keyInfo, index, mode, selected, code, color, zone, targ
   const shifted = mode === 'keymap' ? shiftLegend(code) : '';
   const legend = keyInfo.physicalLegend || '';
   const value = mode === 'keymap' ? keyLabel(code) : rgb ? 'Zone ' + (zone + 1) : '—';
-  const tooltip = [legend, keyInfo.label, mode === 'keymap' ? value + ' (0x' + codeLabel + ')' : value].filter(Boolean).join(' · ');
+  const shortLabels = { Backspace: '⌫', 'Caps Lock': 'Caps', 'Scroll Lock': 'ScrLk', 'Print Scr': 'PrtSc' };
+  const display = mode === 'keymap' ? shortLabels[value] || value : value;
+  const tooltip = [legend, keyInfo.label, mode === 'keymap' ? (code == null ? 'Not loaded' : value.startsWith('0x') ? 'Unknown TU keycode: ' + value : value + ' (0x' + codeLabel + ')') : value].filter(Boolean).join(' · ');
   return html`<button type="button" class=${'keycap' + (selected ? ' selected' : '')}
       style=${style} aria-pressed=${selected} title=${tooltip} aria-label=${tooltip} onClick=${() => onSelect(index)}>
     <span class="cap" style=${rgb ? {backgroundColor: color, color: '#fff', textShadow: '0 1px 3px #000'} : {}}>
       ${shifted && html`<small>${shifted}</small>`}
-      <strong>${value}</strong>
+      <strong>${display}</strong>
     </span>
   </button>`;
 }
