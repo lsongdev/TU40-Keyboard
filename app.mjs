@@ -1,4 +1,4 @@
-import { setupMacros } from './macro-ui.mjs';
+import { setupMacros } from './macro-ui.mjs?v=2';
 import { labels, words, readCommands, writeCommands, send, read } from './protocol.mjs';
 
 import { backlight, underglow, rgbCommands, updateIndicator } from './rgb.mjs';
@@ -203,6 +203,7 @@ function switchMode(next) {
   for (const name of ['keymap', 'rgb', 'macro', 'tester']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
   redrawKeyboard();
   if (next === 'tester') byId('tester-capture').focus();
+  if (next === 'macro') macros.activate();
 }
 byId('tab-keymap').onclick = () => switchMode('keymap');
 byId('tab-rgb').onclick = () => switchMode('rgb');
@@ -305,6 +306,7 @@ connect.onclick = () => operation(async () => {
   }
   connect.textContent = '断开键盘';
   await loadBank();
+  if (mode === 'macro') { macros.reset(); await macros.loadSelected(); }
 });
 
 navigator.hid?.addEventListener('disconnect', event => {

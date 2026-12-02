@@ -101,3 +101,7 @@ body.app main .rgb-footer button,body.app main .rgb-card .assignment-heading but
 body.app main #macro-panel[hidden]{display:none!important}
 body.app main #macro-panel .tester-events button{width:auto;margin:0;padding:4px 8px}
 body.app main .app-header .header-actions{flex-wrap:wrap}
+
+body.app main .macro-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px;margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--color-border-strong)}
+body.app main .macro-slots button.choice-button{width:100%;min-width:0;min-height:36px;padding:5px 8px;margin:0}
+body.app main .macro-slots button.choice-button[aria-pressed="true"]{background:var(--color-primary,#2563eb);border-color:var(--color-primary,#2563eb);color:var(--color-on-primary,#fff);outline:none;opacity:1}

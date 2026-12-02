@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TU40M 键盘配置</title>
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
-<link rel="stylesheet" href="keyboard.css?v=10">
+<link rel="stylesheet" href="keyboard.css?v=11">
 <body class="app"><main>
 <header class="app-header"><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
@@ -33,11 +33,12 @@
 </div><p class="state">分配按键会更新当前草稿，写入键盘后生效。</p></section>
 <section id="macro-panel" class="card" hidden>
 <div class="assignment-heading"><h2>Macro</h2><span id="macro-count">0 / 120</span></div>
-<div class="toolbar"><label>宏槽 <select id="macro-slot"></select></label><button id="macro-read" class="button">读取</button><button id="macro-record" class="button">开始录制</button><label><input id="macro-timing" type="checkbox" checked> 记录间隔</label><button id="macro-clear" class="button">清空</button></div>
+<div id="macro-slots" class="choice-buttons macro-slots" role="group" aria-label="宏槽"></div>
+<div class="toolbar"><button id="macro-read" class="button">重新读取</button><button id="macro-record" class="button">开始录制</button><button id="macro-stop" class="button" disabled>停止录制</button><label><input id="macro-timing" type="checkbox" checked> 记录间隔</label><button id="macro-clear" class="button">清空</button></div>
 <div id="macro-capture" class="tester-capture" tabindex="0">开始录制后在此输入；离开输入区会停止并释放按键。</div>
 <div class="toolbar"><label>等待 (ms) <input id="macro-wait" type="number" min="0" max="16383" value="100" required></label><button id="macro-wait-add" class="button">添加等待</button></div>
 <div class="scroll"><table class="tester-events"><thead><tr><th>序号</th><th>动作</th><th>参数</th><th>操作</th></tr></thead><tbody id="macro-actions"></tbody></table></div>
-<div class="rgb-footer"><p id="macro-status" role="status" class="state">先读取宏槽，再编辑和写入。只记录系统可见键码。</p><button id="macro-save" class="button primary" disabled>写入宏</button></div>
+<div class="rgb-footer"><p id="macro-status" role="status" class="state">连接后自动读取所选宏槽。只记录系统可见键码。</p><button id="macro-save" class="button primary" disabled>写入宏</button></div>
 </section>
 <section id="tester-panel" class="card" hidden>
 <div class="assignment-heading"><h2>Tester</h2><button id="tester-clear" class="button" type="button">清空</button></div>
@@ -90,5 +91,5 @@
 <div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
 </section>
 </div></main>
-<script type="module" src="app.mjs?v=12"></script>
+<script type="module" src="app.mjs?v=13"></script>
 </body></html>
