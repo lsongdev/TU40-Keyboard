@@ -10,6 +10,7 @@ The goal is to build a lightweight, extensible keyboard ecosystem around open st
 - **RGB** — configure per-key backlighting, lighting zones, underglow, and indicator LEDs.
 - **Macro** — record and edit key sequences, combinations, and delays, then assign macros to keys.
 - **Tester** — inspect keyboard events and visualize pressed and tested keys.
+- **Settings** — view connected device information; rollover, sleep timeout and wake mode controls are reserved until their protocol is verified.
 - **Backup** — import and export keymap profiles as JSON.
 
 ## Getting started
@@ -51,6 +52,7 @@ General42 has a photo-derived physical layout; other layouts currently use the e
 - [UI design](docs/ui-design.md)
 - [Lighting protocol](docs/tu40m-lighting.md)
 - [Macro protocol](docs/tu40m-macro.md)
+- [Device settings protocol status](docs/tu40m-settings.md)
 - [Firmware and DFU research](docs/tu40m-dfu.md)
 - [Configuration examples](examples/README.md)
 

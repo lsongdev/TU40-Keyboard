@@ -4,18 +4,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keyboard</title>
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
-<link rel="stylesheet" href="keyboard.css?v=12">
+<link rel="stylesheet" href="keyboard.css?v=13">
 <body class="app"><main>
 <header class="app-header"><div><h1>Keyboard</h1><p>Keyboard Configurator</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
 <button id="tab-rgb" class="tab" aria-selected="false">RGB</button>
 <button id="tab-macro" class="tab" aria-selected="false">Macro</button>
 <button id="tab-tester" class="tab" aria-selected="false">Tester</button>
+<button id="tab-settings" class="tab" aria-selected="false">Settings</button>
 </nav><button id="connect" class="button primary">连接键盘</button></div></header>
 <section class="card"><div class="layout-toolbar" aria-label="键盘配置选择">
-<div class="choice-row"><span>Layout</span><div class="choice-buttons" id="physical-layout-buttons" role="group" aria-label="Layout"></div></div>
+<div class="choice-row" id="global-layout"><span>Layout</span><div class="choice-buttons" id="physical-layout-buttons" role="group" aria-label="Layout"></div></div>
 </div><p id="status" class="state" role="status">用 USB 接入 TU42M，再连接键盘。</p></section>
-<section class="card keyboard-card" aria-label="键盘布局"><div class="scroll"><div id="matrix" title="General42：物理布局由照片推算；灯珠映射待核实"></div></div></section>
+<section id="keyboard-card" class="card keyboard-card" aria-label="键盘布局"><div class="scroll"><div id="matrix" title="General42：物理布局由照片推算；灯珠映射待核实"></div></div></section>
 <section id="keymap-panel" class="card">
 <div class="assignment-heading"><h2>Keymap</h2><span>当前按键 <strong id="selected-key-name">—</strong> <small id="selected-key">R0 C0</small></span></div>
 <div class="layout-toolbar keymap-context" aria-label="Keymap 配置选择">
@@ -45,6 +46,29 @@
 <details open><summary>最近 20 条按键事件</summary><div class="scroll"><table class="tester-events"><thead><tr><th>事件</th><th>code</th><th>key</th><th>location</th></tr></thead><tbody id="tester-events"></tbody></table></div></details>
 <p class="state">仅测试浏览器收到的系统事件，不能区分不同键盘或验证 Fn、灯光等内部功能。测试记录只保存在当前页面内存中。</p>
 </section>
+<div id="settings-panel" hidden>
+<section class="card rgb-card">
+<div class="assignment-heading"><h2>Settings</h2></div>
+<div class="settings-rows">
+<label class="settings-row"><span>按键无冲<small>键盘同时上报按键的模式</small></span><select class="select" disabled aria-label="按键无冲"><option>—</option><option>6KRO</option><option>NKRO</option></select></label>
+<label class="settings-row"><span>休眠超时<small>无操作后进入休眠的时间（秒）</small></span><input class="input" type="number" min="0" placeholder="—" disabled aria-label="休眠超时（秒）"></label>
+<label class="settings-row"><span>唤醒模式<small>从键盘休眠状态恢复的方式</small></span><select class="select" disabled aria-label="唤醒模式"><option>—</option><option>Esc 键</option><option>任意键</option></select></label>
+</div>
+<p class="rgb-hint">这三项设置的设备读写协议尚未确认，暂时不可修改。</p>
+</section>
+<section class="card rgb-card">
+<div class="assignment-heading"><h2>Device Information</h2></div>
+<dl id="device-info" class="device-info">
+<div><dt>连接状态</dt><dd id="device-connection">未连接</dd></div>
+<div><dt>设备名称</dt><dd id="device-name">—</dd></div>
+<div><dt>USB VID / PID</dt><dd id="device-usb">—</dd></div>
+<div><dt>物理配列</dt><dd id="device-layout">—</dd></div>
+<div><dt>固件版本</dt><dd>—</dd></div>
+<div><dt>序列号</dt><dd>—</dd></div>
+</dl>
+<p class="rgb-hint">连接后自动显示可读取的设备信息。固件版本和序列号的读取协议尚未确认。</p>
+</section>
+</div>
 <div id="rgb-panel" hidden>
 <section class="card rgb-card">
 <div class="assignment-heading"><h2>RGB 灯效</h2></div>
@@ -86,5 +110,5 @@
 <div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
 </section>
 </div></main>
-<script type="module" src="app.mjs?v=14"></script>
+<script type="module" src="app.mjs?v=15"></script>
 </body></html>

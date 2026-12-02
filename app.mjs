@@ -101,6 +101,7 @@ function renderPalette() {
   }));
 }
 function controls() {
+  renderDeviceInfo();
   macros.render();
   connect.disabled = busy;
   byId('rgb-save').disabled = busy || !ready();
@@ -190,16 +191,28 @@ function redrawKeyboard() {
   keyZone.value = String(preset.assignment[selectedKey]);
 }
 
+function renderDeviceInfo() {
+  const connected = ready();
+  const hex = value => Number.isInteger(value) ? value.toString(16).toUpperCase().padStart(4,'0') : '—';
+  byId('device-connection').textContent = connected ? '已连接 · USB' : '未连接';
+  byId('device-name').textContent = connected ? device.productName || '—' : '—';
+  byId('device-usb').textContent = connected ? hex(device.vendorId) + ':' + hex(device.productId) : '—';
+  byId('device-layout').textContent = connected ? labels[layout] || '—' : '—';
+}
 function switchMode(next) {
   if (busy || !valid()) return;
   tester.release();
   macros.stop();
   mode = next;
+  byId('settings-panel').hidden = next !== 'settings';
+  byId('keyboard-card').hidden = next === 'settings';
+  byId('global-layout').hidden = next === 'settings';
+  if (next === 'settings') renderDeviceInfo();
   byId('macro-panel').hidden = next !== 'macro';
   byId('tester-panel').hidden = next !== 'tester';
   byId('keymap-panel').hidden = next !== 'keymap';
   byId('rgb-panel').hidden = next !== 'rgb';
-  for (const name of ['keymap', 'rgb', 'macro', 'tester']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
+  for (const name of ['keymap', 'rgb', 'macro', 'tester', 'settings']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
   redrawKeyboard();
   if (next === 'tester') byId('tester-capture').focus();
   if (next === 'macro') macros.activate();
@@ -208,6 +221,7 @@ byId('tab-keymap').onclick = () => switchMode('keymap');
 byId('tab-rgb').onclick = () => switchMode('rgb');
 byId('tab-macro').onclick = () => switchMode('macro');
 byId('tab-tester').onclick = () => switchMode('tester');
+byId('tab-settings').onclick = () => switchMode('settings');
 const capture = byId('tester-capture');
 capture.onclick = () => capture.focus();
 byId('tester-clear').onclick = () => { tester.clear(); redrawKeyboard(); capture.focus(); };
