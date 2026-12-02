@@ -1,4 +1,5 @@
 import { html } from 'https://lsong.org/scripts/react/index.js';
+import { hexCode, keyLabel, shiftLegend } from './keycodes.mjs';
 
 export async function loadLayout(url) {
   const response = await fetch(url);
@@ -22,13 +23,15 @@ export function Keycap({ keyInfo, index, mode, selected, code, color, zone, targ
     width: keyInfo.w * 100 + '%', height: keyInfo.h * 100 + '%',
   };
   const rgb = mode === 'rgb' && target === 'backlight';
-  const codeLabel = code == null ? '—' : code.toString(16).toUpperCase().padStart(4, '0');
+  const codeLabel = hexCode(code);
+  const shifted = mode === 'keymap' ? shiftLegend(code) : '';
   const legend = keyInfo.physicalLegend || '';
-  const value = mode === 'keymap' ? codeLabel : rgb ? 'Zone ' + (zone + 1) : '—';
-  const tooltip = [legend, keyInfo.label, mode === 'keymap' ? 'Keycode: ' + codeLabel : value].filter(Boolean).join(' · ');
+  const value = mode === 'keymap' ? keyLabel(code) : rgb ? 'Zone ' + (zone + 1) : '—';
+  const tooltip = [legend, keyInfo.label, mode === 'keymap' ? value + ' (0x' + codeLabel + ')' : value].filter(Boolean).join(' · ');
   return html`<button type="button" class=${'keycap' + (selected ? ' selected' : '')}
       style=${style} aria-pressed=${selected} title=${tooltip} aria-label=${tooltip} onClick=${() => onSelect(index)}>
     <span class="cap" style=${rgb ? {backgroundColor: color, color: '#fff', textShadow: '0 1px 3px #000'} : {}}>
+      ${shifted && html`<small>${shifted}</small>`}
       <strong>${value}</strong>
     </span>
   </button>`;

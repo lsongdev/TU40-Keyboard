@@ -6,15 +6,15 @@
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
 <link rel="stylesheet" href="keyboard.css">
 <body class="app"><main>
-<header><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><button id="connect" class="button primary">连接键盘</button></header>
-<section class="card"><nav class="toolbar layout-toolbar" aria-label="键盘配置选择">
-<label>Layout <select id="physical-layout" class="select"></select></label>
-<label>Profile <select id="slot" class="select"></select></label>
-<label id="layer-field">Layer <select id="layer" class="select"></select></label>
-</nav><nav class="tabs" aria-label="配置模式">
+<header class="app-header"><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
 <button id="tab-rgb" class="tab" aria-selected="false">RGB</button>
-</nav><p id="status" class="state" role="status">用 USB 接入 TU42M，再连接键盘。</p></section>
+</nav><button id="connect" class="button primary">连接键盘</button></div></header>
+<section class="card"><div class="layout-toolbar" aria-label="键盘配置选择">
+<div class="choice-row"><span>Layout</span><div class="choice-buttons" id="physical-layout-buttons" role="group" aria-label="Layout"></div></div>
+<div class="choice-row" id="profile-field"><span>Profile</span><div class="choice-buttons" id="slot-buttons" role="group" aria-label="Profile"></div></div>
+<div class="choice-row" id="layer-field"><span>Layer</span><div class="choice-buttons" id="layer-buttons" role="group" aria-label="Layer"></div></div>
+</div><p id="status" class="state" role="status">用 USB 接入 TU42M，再连接键盘。</p></section>
 <section class="card keyboard-card"><h2>Keyboard</h2><p id="layout-note">General42：42 键 · 12U × 4U（照片推算，物理映射及灯珠待真机核实）。</p><div class="scroll"><div id="matrix"></div></div></section>
 <section id="keymap-panel" class="card"><h2>Keymap</h2>
 <nav class="toolbar">
@@ -23,7 +23,7 @@
 <button id="save" class="button primary">写入键盘</button>
 </nav>
 <p>选择矩阵位置后编辑 TuStation 原始键码（十六进制）。Shift 行为尚未解码，不提供独立编辑。</p>
-<label>当前按键 <strong id="selected-key">R0 C0</strong> <input class="input key" id="selected-code" pattern="[0-9a-fA-F]{1,4}" maxlength="4" required disabled></label>
+<label>当前按键 <strong id="selected-key">R0 C0</strong> <span id="selected-key-name"></span> <input class="input key" id="selected-code" pattern="[0-9a-fA-F]{1,4}" maxlength="4" required disabled></label>
 <details><summary>旋钮键码</summary><div class="scroll"><div id="rotary" class="rotary"></div></div></details></section>
 <div id="rgb-panel" hidden><section class="card"><h2>RGB 灯效</h2>
 <p>背光按预设和分区设置，底灯单独设置。</p>

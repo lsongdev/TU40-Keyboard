@@ -4,6 +4,7 @@ import { backlight, underglow, rgbCommands, updateIndicator } from './rgb.mjs';
 
 import { html, render as mount } from 'https://lsong.org/scripts/react/index.js';
 import { Keyboard, loadLayout } from './keyboard.mjs';
+import { hexCode, keyLabel } from './keycodes.mjs';
 
 const byId = id => document.getElementById(id);
 const [matrixGeometry, general42Geometry] = await Promise.all([
@@ -12,18 +13,46 @@ const [matrixGeometry, general42Geometry] = await Promise.all([
 ]);
 let geometry = general42Geometry;
 let selectedKey = 0, mode = 'keymap';
-const layoutPicker = byId('physical-layout');
-for (const [index, name] of labels.entries()) layoutPicker.add(new Option(name, index));
+function choices(id, names) {
+  const host = byId(id + '-buttons');
+  let value = '0', disabled = false;
+  const buttons = names.map((name, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'button choice-button';
+    button.textContent = name;
+    button.onclick = () => {
+      if (disabled || value === String(i)) return;
+      control.value = String(i);
+      control.onchange?.();
+    };
+    host.append(button);
+    return button;
+  });
+  function sync() {
+    buttons.forEach((button, i) => {
+      button.disabled = disabled;
+      button.setAttribute('aria-pressed', String(value === String(i)));
+    });
+  }
+  const control = {
+    get value() { return value; },
+    set value(next) { value = String(next); sync(); },
+    get disabled() { return disabled; },
+    set disabled(next) { disabled = Boolean(next); sync(); },
+    onchange: null,
+  };
+  sync();
+  return control;
+}
+const layoutPicker = choices('physical-layout', labels);
+const slot = choices('slot', ['1', '2', '3', '4']);
+const layer = choices('layer', ['1', '2', '3', '4']);
 const keyInput = byId('selected-code');
 const keyZone = byId('selected-zone');
 for (let i = 0; i < 5; i++) keyZone.add(new Option(`分区 ${i + 1}`, i));
-const hexCode = value => value.toString(16).toUpperCase().padStart(4, '0');
-const { connect, slot, layer, load, backup, restore, file, save, status, matrix, rotary } =
-  Object.fromEntries(['connect', 'slot', 'layer', 'load', 'backup', 'restore', 'file', 'save', 'status', 'matrix', 'rotary'].map(id => [id, byId(id)]));
-for (let i = 0; i < 4; i++) {
-  slot.add(new Option(String(i + 1), i));
-  layer.add(new Option(String(i + 1), i));
-}
+const { connect, load, backup, restore, file, save, status, matrix, rotary } =
+  Object.fromEntries(['connect', 'load', 'backup', 'restore', 'file', 'save', 'status', 'matrix', 'rotary'].map(id => [id, byId(id)]));
 let device, layout, draft, indicatorBytes, busy = false;
 const bank = () => Number(slot.value);
 const page = () => Number(layer.value);
@@ -90,6 +119,7 @@ function redrawKeyboard() {
     }}/>`, matrix);
   byId('selected-key').textContent = `R${Math.floor(selectedKey / 12)} C${selectedKey % 12}`;
   byId('selected-rgb-key').textContent = byId('selected-key').textContent;
+  byId('selected-key-name').textContent = keyLabel(draft?.[page() * 48 + selectedKey]);
   keyZone.value = String(preset.assignment[selectedKey]);
 }
 
@@ -99,6 +129,7 @@ function switchMode(next) {
   byId('keymap-panel').hidden = next !== 'keymap';
   byId('rgb-panel').hidden = next !== 'rgb';
   byId('layer-field').hidden = next !== 'keymap';
+  byId('profile-field').hidden = next !== 'keymap';
   for (const name of ['keymap', 'rgb']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
   redrawKeyboard();
 }

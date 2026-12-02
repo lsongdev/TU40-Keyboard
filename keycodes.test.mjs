@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { keyLabel, shiftLegend, hexCode } from './keycodes.mjs';
+assert.equal(keyLabel(20), 'Q');
+assert.equal(keyLabel(41), 'Esc');
+assert.equal(keyLabel(44), 'Space');
+assert.equal(keyLabel(79), '→');
+assert.equal(keyLabel(30), '1');
+assert.equal(shiftLegend(30), '!');
+assert.equal(shiftLegend(45), '_');
+assert.equal(keyLabel(175), '0x00AF');
+assert.equal(keyLabel(0x1234), '0x1234');
+assert.equal(keyLabel(undefined), '—');
+assert.equal(hexCode(20), '0014');
