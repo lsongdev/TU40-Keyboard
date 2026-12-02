@@ -22,11 +22,14 @@ export function Keycap({ keyInfo, index, mode, selected, code, color, zone, targ
     width: keyInfo.w * 100 + '%', height: keyInfo.h * 100 + '%',
   };
   const rgb = mode === 'rgb' && target === 'backlight';
+  const codeLabel = code == null ? '—' : code.toString(16).toUpperCase().padStart(4, '0');
+  const legend = keyInfo.physicalLegend || '';
+  const value = mode === 'keymap' ? codeLabel : rgb ? 'Zone ' + (zone + 1) : '—';
+  const tooltip = [legend, keyInfo.label, mode === 'keymap' ? 'Keycode: ' + codeLabel : value].filter(Boolean).join(' · ');
   return html`<button type="button" class=${'keycap' + (selected ? ' selected' : '')}
-      style=${style} aria-pressed=${selected} aria-label=${keyInfo.label} onClick=${() => onSelect(index)}>
+      style=${style} aria-pressed=${selected} title=${tooltip} aria-label=${tooltip} onClick=${() => onSelect(index)}>
     <span class="cap" style=${rgb ? {backgroundColor: color, color: '#fff', textShadow: '0 1px 3px #000'} : {}}>
-      ${mode === 'keymap' ? html`<small>${keyInfo.label}</small><strong>${code == null ? '—' : code.toString(16).toUpperCase().padStart(4, '0')}</strong>`
-        : html`<small>${keyInfo.label}</small><strong>${rgb ? 'Zone ' + (zone + 1) : '—'}</strong>`}
+      <strong>${value}</strong>
     </span>
   </button>`;
 }
