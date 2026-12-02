@@ -195,7 +195,7 @@ function redrawKeyboard() {
 
 function renderDeviceInfo() {
   const connected = ready();
-  byId('connection-card').hidden = mode === 'settings' && connected;
+  byId('connection-card').hidden = mode === 'settings';
   const hex = value => Number.isInteger(value) ? value.toString(16).toUpperCase().padStart(4,'0') : '—';
   byId('device-connection').textContent = connected ? '已连接 · USB' : '未连接';
   byId('device-name').textContent = connected ? device.productName || '—' : '—';
@@ -351,9 +351,15 @@ layoutPicker.onchange = () => {
 };
 
 async function operation(action) {
+  const errorMessage = byId('operation-error');
+  errorMessage.hidden = true;
   busy = true;
   controls();
-  try { await action(); } catch (error) { report(error.message); }
+  try { await action(); } catch (error) {
+    report('');
+    errorMessage.textContent = error.message;
+    errorMessage.hidden = false;
+  }
   finally { busy = false; controls(); }
 }
 
@@ -372,7 +378,7 @@ async function loadBank() {
   if (device !== selected) return;
   draft = result;
   render();
-  report(`${device.productName} · ${labels[layout]} · 已读取配列 ${bank() + 1}`);
+  report('');
 }
 
 connect.onclick = () => operation(async () => {
@@ -384,7 +390,7 @@ connect.onclick = () => operation(async () => {
     draft = indicatorBytes = undefined;
     connect.textContent = '连接键盘';
     render();
-    report('已断开');
+    report('');
     return;
   }
   if (!navigator.hid) throw Error('请通过 localhost 或 HTTPS 在桌面 Chrome / Edge 打开。');
@@ -415,7 +421,7 @@ navigator.hid?.addEventListener('disconnect', event => {
   macros.reset();
   connect.textContent = '连接键盘';
   render();
-  report('键盘已拔出');
+  report('');
 });
 slot.onchange = () => operation(loadBank);
 layer.onchange = render;
