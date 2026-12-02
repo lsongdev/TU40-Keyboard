@@ -1,41 +1,71 @@
-# TU40M 键盘配置页
+# Keyboard
 
-这是基于桌面浏览器 WebHID 的独立配置工具，适用于以 USB 设备名 TU42M Keyboard 枚举、VID/PID 为 `5455:4267` 的设备。源码以 MIT 许可证发布。
+An open-source project for keyboard firmware, hardware research, and web-based configuration.
 
-## 启动
+The goal is to build a lightweight, extensible keyboard ecosystem around open standards, with customizable firmware, reusable keyboard layouts, and a browser-based configuration tool. Future work includes QMK-based firmware and VIA compatibility.
 
-在本目录执行：
+## Features
+
+- **Keymap** — edit key assignments, layers, profiles, and rotary encoder mappings.
+- **RGB** — configure per-key backlighting, lighting zones, underglow, and indicator LEDs.
+- **Macro** — record and edit key sequences, combinations, and delays, then assign macros to keys.
+- **Tester** — inspect keyboard events and visualize pressed and tested keys.
+- **Backup** — import and export keymap profiles as JSON.
+
+## Getting started
+
+Serve the repository with a local HTTP server:
 
 ```sh
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-用桌面 Chrome 或 Edge 打开 `http://localhost:8765`。关闭其他键盘配置页，用 USB 连接键盘，然后点击「连接键盘」并选择设备。页面会读取配列类型和第一套配列。切换配列会重新读取该槽。修改前可以导出备份；导入只更新当前槽的草稿。点击「写入键盘」会覆盖当前槽的四层内容，随后回读比对。配置页无需账户或外部服务。
+Open http://localhost:8765 in desktop Chrome or Edge. Connect your keyboard over USB and select **Connect** (连接键盘) to grant WebHID access. The configurator reads the device layout and initial keymap automatically.
 
-页面以电气矩阵坐标和 TuStation 十六进制键码显示数据。General42 按照片推算的 12U × 4U 布局显示 42 个有效矩阵位置，其他类型暂用完整 48 格矩阵；键帽尺寸及物理位置映射仍待真机确认。两份配置样例见 [examples](examples/README.md)。配置页支持键位、旋钮、RGB 和宏。蓝牙配对和固件升级暂未提供。
+Edits are made in a local draft until explicitly written to the keyboard. Export a backup before changing device settings. Keymap and macro writes are checked by reading back the stored data.
 
-## 协议记录
+The keyboard tester works without a WebHID connection and can also be used with Bluetooth keyboards. It observes browser keyboard events rather than the device's physical switch matrix.
 
-- WebHID 过滤 VID/PID `5455:4267`，Usage Page/Usage 为 `FF00:00`。
-- 请求为 Report ID 1，响应为 Report ID 2。WebHID 将 Report ID 作为独立字段传递。发送的数据为 63 字节，前三字节依次是命令号、分包字段、有效载荷长度，后面最多 60 字节的有效载荷。
-- 单包的分包字段为 1。多包的高半字节为从 0 起算的包索引，低半字节为总包数。
-- `0x27` 读取物理配列类型。返回首字节依次映射 General42、Planck46、Planck47、Planck48。
-- 四个配列槽的读请求依次为 `01 15 16 17`，响应命令依次为 `40 41 42 43`，写请求依次为 `03 18 19 1A`。命令号均为十六进制。
-- 配列预期为 432 字节，由 216 个小端 16 位键码组成。先存储 4 层 × 4 行 × 12 列矩阵，再存储 4 层 × 2 个旋钮 × 3 个方向。写入后以回读结果核对内容。
-- 协议依据来自 [TuDriver 主程序](https://wiki.tustation.cn:313/assets/index-DshTKf7f.js)、[键位编辑器](https://wiki.tustation.cn:313/assets/KeyMapEditor-CxwaVsuk.js) 和 [TU40M 型号定义](https://wiki.tustation.cn:313/factory/Keyboard/TU40M.json)。
+## Repository structure
 
-已通过 JavaScript 语法检查和模拟 HID 分包、重组、回读测试。通过 macOS IOHID 在真机上验证了配列类型和四个配列槽的读取。实测配列类型为 General42，每个槽返回 8 个分包，共 432 字节。Chrome WebHID 也已在真机上验证授权、配列读取、JSON 导出和导入、原样写回及回读校验。
+| Path | Description |
+| --- | --- |
+| `index.html`, `app.mjs` | Web configurator |
+| `keyboard.mjs`, `keyboard.css` | Keyboard rendering and interface styles |
+| `layouts/` | Keyboard layout definitions |
+| `protocol.mjs` | USB HID communication |
+| `keycodes.mjs`, `rgb.mjs`, `macro.mjs` | Keycodes, lighting, and macro encoding |
+| `macro-ui.mjs`, `tester.mjs` | Macro editor and keyboard tester |
+| `firmware/` | Firmware resources |
+| `docs/` | Technical documentation and protocol research |
+| `examples/` | Sample device configurations |
 
-## RGB
+## Device support
 
-- 按键背光支持 16 个预设槽。可按矩阵位置分配五个分区，每个分区支持常亮、彩虹、渐变、呼吸、扫描、单点亮、水波纹。彩虹跑马与波浪共用固件编号；后五种编码依照厂商协议文档，仍待逐项真机验证。写入会覆盖所选槽的所有分区。
-- 底灯支持常亮、渐变、呼吸、跑马灯和跟随，可编辑颜色、亮度和速度。
-- 背光写命令为 `0x2B`，有效载荷固定 513 字节。底灯写命令为 `0x2D`，依次发送模式、速度、颜色数和 HSV 色值。
-- 真机未对背光读取命令 `0x2C` 返回数据。本页在发送后提示观察键盘确认，RGB 的视觉效果和真机写入尚未验证。指示灯可读取并按事件编辑，写入后回读核对。真机已验证 `0x05` 返回 109 字节，`0x04` 指示灯写入尚未实测。
-- RGB 协议依据来自 [TuDriver LED 面板](https://wiki.tustation.cn:313/assets/LedPanel-DcDRyW4o.js)。
+The current configurator implements the TuStation protocol for TU40M (USB product name TU42M Keyboard, VID/PID `5455:4267`). It supports four profiles, four layers per profile, 16 backlight presets, five lighting zones, and 32 macro slots with up to 120 actions each.
 
-## Macro
+General42 has a photo-derived physical layout; other layouts currently use the electrical matrix view. Physical mapping and some lighting effects still need hardware validation. Backlight readback has not been confirmed, and the lighting preview represents local configuration rather than actual device state. Bluetooth pairing and firmware flashing are not yet implemented in the configurator.
 
-32 个宏槽（M1–M32），每槽最多 120 个动作。进入 Macro 时自动读取当前槽位，点击 M1–M32 切换并读取；再录制或编辑动作（按下、松开、等待），确认后写入。写入等待设备应答并延迟回读。Keymap 的宏分类可以将 M1–M32 分配到键帽。录制只覆盖浏览器收到且已映射的 HID 键码，不能捕获系统拦截的快捷键或固件内部 Fn。详见 [宏协议](docs/tu40m-macro.md)。新增编辑器尚待浏览器和真机联调。
+## Technical documentation
 
-运行 `node --test *.test.mjs` 检查键码、Tester、宏编码和背光编码。
+- [UI design](docs/ui-design.md)
+- [Lighting protocol](docs/tu40m-lighting.md)
+- [Macro protocol](docs/tu40m-macro.md)
+- [Firmware and DFU research](docs/tu40m-dfu.md)
+- [Configuration examples](examples/README.md)
+
+The TuStation transport uses HID report IDs 1 (host to device) and 2 (device to host), with 63-byte reports and up to 60 payload bytes per packet. The layout query is `0x27`; profile read commands are `01 15 16 17`, responses are `40 41 42 43`, and write commands are `03 18 19 1A` (hexadecimal). Each profile contains 216 little-endian 16-bit keycodes: four 4 × 12 matrix layers followed by four layers of two three-action rotary encoders.
+
+## Development
+
+The configurator uses native JavaScript modules and WebHID. No build step is required.
+
+Run the unit tests with:
+
+```sh
+node --test *.test.mjs
+```
+
+## License
+
+Project source code is released under the [MIT License](LICENSE).
