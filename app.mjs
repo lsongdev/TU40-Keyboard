@@ -123,7 +123,7 @@ layoutPicker.onchange = () => {
   const indices = geometry.keys.map(key => key.matrix[0] * geometry.matrix.cols + key.matrix[1]);
   if (!indices.includes(selectedKey)) selectedKey = indices[0];
   byId('layout-note').textContent = name === 'General42'
-    ? 'General42：42 个有效矩阵位置已确认；键帽实际位置、尺寸及灯珠映射待核实。'
+    ? 'General42：42 键 · 12U × 4U（照片推算，物理映射及灯珠待真机核实）。'
     : name + '：物理布局待核实，当前使用 48 格电气矩阵视图。';
   render();
 };
