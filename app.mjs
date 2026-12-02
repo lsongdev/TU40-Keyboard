@@ -3,8 +3,8 @@ import { labels, words, readCommands, writeCommands, send, read } from './protoc
 import { backlight, underglow, rgbCommands, updateIndicator } from './rgb.mjs';
 
 import { html, render as mount } from 'https://lsong.org/scripts/react/index.js';
-import { Keyboard, loadLayout } from './keyboard.mjs?v=3';
-import { hexCode, keyLabel } from './keycodes.mjs';
+import { Keyboard, loadLayout } from './keyboard.mjs?v=4';
+import { hexCode, keyLabel, keyGroups } from './keycodes.mjs?v=4';
 
 const byId = id => document.getElementById(id);
 const [matrixGeometry, general42Geometry] = await Promise.all([
@@ -51,8 +51,8 @@ const layer = choices('layer', ['1', '2', '3', '4']);
 const keyInput = byId('selected-code');
 const keyZone = byId('selected-zone');
 for (let i = 0; i < 5; i++) keyZone.add(new Option(`分区 ${i + 1}`, i));
-const { connect, load, backup, restore, file, save, status, matrix, rotary } =
-  Object.fromEntries(['connect', 'load', 'backup', 'restore', 'file', 'save', 'status', 'matrix', 'rotary'].map(id => [id, byId(id)]));
+const { connect, backup, restore, file, save, status, matrix, rotary } =
+  Object.fromEntries(['connect', 'backup', 'restore', 'file', 'save', 'status', 'matrix', 'rotary'].map(id => [id, byId(id)]));
 let device, layout, draft, indicatorBytes, busy = false;
 const bank = () => Number(slot.value);
 const page = () => Number(layer.value);
@@ -60,6 +60,42 @@ const report = message => { status.textContent = message; };
 const ready = () => Boolean(device?.opened);
 const valid = () => !document.querySelector('.key:invalid');
 
+let activeGroup = 0;
+const groupHost = byId('key-groups'), optionHost = byId('key-options');
+function paletteButton(label, title, click) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'button';
+  b.textContent = label;
+  b.title = title;
+  b.onclick = click;
+  return b;
+}
+const groupButtons = keyGroups.map((group, i) => {
+  const button = paletteButton(group.name, group.name, () => {
+    activeGroup = i;
+    renderPalette();
+  });
+  groupHost.append(button);
+  return button;
+});
+function renderPalette() {
+  groupButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === activeGroup)));
+  const current = draft?.[page() * 48 + selectedKey];
+  optionHost.replaceChildren(...keyGroups[activeGroup].codes.map(code => {
+    const label = keyLabel(code);
+    const button = paletteButton(label, label + ' · 0x' + hexCode(code), () => {
+      if (busy || !draft || mode !== 'keymap') return;
+      draft[page() * 48 + selectedKey] = code;
+      keyInput.value = hexCode(code);
+      redrawKeyboard();
+      controls();
+    });
+    button.disabled = busy || !draft;
+    button.setAttribute('aria-pressed', String(current === code));
+    return button;
+  }));
+}
 function controls() {
   connect.disabled = busy;
   byId('rgb-save').disabled = busy || !ready();
@@ -67,12 +103,13 @@ function controls() {
   for (const id of ['slot', 'on', 'position', 'color', 'level', 'save']) {
     byId('indicator-' + id).disabled = busy || !ready() || !indicatorBytes;
   }
-  for (const element of [load, slot, restore]) element.disabled = busy || !ready();
+  for (const element of [slot, restore]) element.disabled = busy || !ready();
   layoutPicker.disabled = busy || ready();
   keyZone.disabled = busy || target.value !== 'backlight';
   layer.disabled = busy || !draft || !valid();
   for (const input of document.querySelectorAll('.key')) input.disabled = busy || !draft;
   backup.disabled = save.disabled = busy || !ready() || !draft || !valid();
+  renderPalette();
 }
 
 function render() {
@@ -127,6 +164,7 @@ function switchMode(next) {
   if (busy || !valid()) return;
   mode = next;
   byId('keymap-panel').hidden = next !== 'keymap';
+  byId('profile-actions').hidden = next !== 'keymap';
   byId('rgb-panel').hidden = next !== 'rgb';
   byId('layer-field').hidden = next !== 'keymap';
   byId('profile-field').hidden = next !== 'keymap';
@@ -153,7 +191,7 @@ layoutPicker.onchange = () => {
   geometry = name === 'General42' ? general42Geometry : matrixGeometry;
   const indices = geometry.keys.map(key => key.matrix[0] * geometry.matrix.cols + key.matrix[1]);
   if (!indices.includes(selectedKey)) selectedKey = indices[0];
-  byId('layout-note').textContent = name === 'General42'
+  matrix.title = name === 'General42'
     ? 'General42：42 键 · 12U × 4U（照片推算，物理映射及灯珠待真机核实）。'
     : name + '：物理布局待核实，当前使用 48 格电气矩阵视图。';
   render();
@@ -220,7 +258,7 @@ navigator.hid?.addEventListener('disconnect', event => {
   render();
   report('键盘已拔出');
 });
-load.onclick = slot.onchange = () => operation(loadBank);
+slot.onchange = () => operation(loadBank);
 layer.onchange = render;
 save.onclick = () => {
   if (!confirm(`将覆盖键盘上的配列 ${bank() + 1} 的四层键位。继续？`)) return;

@@ -39,3 +39,13 @@ body.app main .keycap .cap strong{display:block;box-sizing:border-box;max-width:
   body.app main .layout-toolbar .choice-buttons{gap:8px}
   body.app main .layout-toolbar button.choice-button{min-width:40px;padding:5px 8px}
 }
+
+/* Key assignment palette: one selected function group at a time. */
+body.app main .assignment-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+body.app main .assignment-heading h2{margin:0}
+body.app main .assignment-heading small{color:var(--color-text-muted)}
+body.app main .key-groups,body.app main .key-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+body.app main .key-groups{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--color-border-strong)}
+body.app main .key-groups button,body.app main .key-options button{margin:0;min-height:36px;min-width:40px;padding:6px 10px;width:auto}
+body.app main .key-groups button[aria-pressed="true"],body.app main .key-options button[aria-pressed="true"]{background:var(--color-primary,#2563eb);border-color:var(--color-primary,#2563eb);color:var(--color-on-primary,#fff)}
+body.app main #profile-actions[hidden]{display:none}
