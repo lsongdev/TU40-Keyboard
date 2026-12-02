@@ -195,6 +195,7 @@ function redrawKeyboard() {
 
 function renderDeviceInfo() {
   const connected = ready();
+  byId('connection-card').hidden = mode === 'settings' && connected;
   const hex = value => Number.isInteger(value) ? value.toString(16).toUpperCase().padStart(4,'0') : '—';
   byId('device-connection').textContent = connected ? '已连接 · USB' : '未连接';
   byId('device-name').textContent = connected ? device.productName || '—' : '—';
@@ -286,6 +287,7 @@ function switchMode(next) {
   tester.release();
   macros.stop();
   mode = next;
+  renderDeviceInfo();
   byId('settings-panel').hidden = next !== 'settings';
   byId('keyboard-card').hidden = next === 'settings';
   byId('global-layout').hidden = next === 'settings';

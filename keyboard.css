@@ -112,12 +112,18 @@ body.app main .keymap-context #layer-field{margin-left:auto}
 @media(max-width:580px){body.app main .keymap-context #layer-field{margin-left:0}}
 
 /* Settings are device-wide, independent of keymap profiles and layers. */
-body.app main #settings-panel[hidden],body.app main #keyboard-card[hidden]{display:none!important}
+body.app main :is(#settings-panel,#keyboard-card,#connection-card)[hidden]{display:none!important}
 body.app main .settings-rows{display:grid;gap:0}
-body.app main .settings-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,180px);gap:16px;align-items:center;padding:12px 0;margin:0;border-bottom:1px solid var(--color-border-strong)}
-body.app main .settings-row>span{font-weight:600}
+body.app main .settings-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:center;padding:12px 0;margin:0;border-bottom:1px solid var(--color-border-strong)}
+body.app main .settings-row>label{font-weight:600}
 body.app main .settings-row small{display:block;font-weight:400;color:var(--color-text-muted);margin-top:4px}
-body.app main .settings-row>select,body.app main .settings-row>input{box-sizing:border-box;width:100%;min-width:0;margin:0;min-height:38px}
+body.app main .settings-row:last-child{border-bottom:0}
+body.app main .settings-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+body.app main .settings-actions :is(input,select,button){box-sizing:border-box;min-height:38px;margin:0}
+body.app main .settings-actions :is(input,select){width:100%;min-width:0;padding:6px 10px;border:1px solid var(--color-border-strong);border-radius:var(--radius-sm);color:inherit;background:var(--color-surface);font:inherit}
+body.app main .settings-actions select{appearance:auto}
+body.app main .settings-actions button{white-space:nowrap}
+@media(max-width:480px){body.app main .settings-row{grid-template-columns:minmax(0,1fr);gap:8px}}
 body.app main .device-info{margin:0;display:grid;gap:0}
 body.app main .device-info>div{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--color-border-strong)}
 body.app main .device-info dt{color:var(--color-text-muted)}

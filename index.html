@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keyboard</title>
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
-<link rel="stylesheet" href="keyboard.css?v=13">
+<link rel="stylesheet" href="keyboard.css?v=14">
 <body class="app"><main>
 <header class="app-header"><div><h1>Keyboard</h1><p>Keyboard Configurator</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
@@ -13,7 +13,7 @@
 <button id="tab-tester" class="tab" aria-selected="false">Tester</button>
 <button id="tab-settings" class="tab" aria-selected="false">Settings</button>
 </nav><button id="connect" class="button primary">连接键盘</button></div></header>
-<section class="card"><div class="layout-toolbar" aria-label="键盘配置选择">
+<section class="card" id="connection-card"><div class="layout-toolbar" aria-label="键盘配置选择">
 <div class="choice-row" id="global-layout"><span>Layout</span><div class="choice-buttons" id="physical-layout-buttons" role="group" aria-label="Layout"></div></div>
 </div><p id="status" class="state" role="status">用 USB 接入 TU42M，再连接键盘。</p></section>
 <section id="keyboard-card" class="card keyboard-card" aria-label="键盘布局"><div class="scroll"><div id="matrix" title="General42：物理布局由照片推算；灯珠映射待核实"></div></div></section>
@@ -50,9 +50,9 @@
 <section class="card rgb-card">
 <div class="assignment-heading"><h2>Settings</h2></div>
 <div class="settings-rows">
-<div class="settings-row"><label for="setting-rollover">按键无冲<small>键盘同时上报按键的模式</small></label><div class="toolbar"><select id="setting-rollover" class="select" disabled><option value="">—</option><option value="0">6KRO</option><option value="1">NKRO</option></select><button id="apply-rollover" class="button" type="button" disabled>写入</button></div></div>
-<div class="settings-row"><label for="setting-sleep">休眠超时<small>无操作后进入休眠的时间（秒）</small></label><div class="toolbar"><input id="setting-sleep" class="input" type="number" min="0" max="3600" step="1" placeholder="—" required disabled><button id="apply-sleep" class="button" type="button" disabled>写入</button></div></div>
-<div class="settings-row"><label for="setting-wake">唤醒模式<small>从键盘休眠状态恢复的方式</small></label><div class="toolbar"><select id="setting-wake" class="select" disabled><option value="">—</option><option value="0">Esc 键</option><option value="1">任意键</option></select><button id="apply-wake" class="button" type="button" disabled>写入</button></div></div>
+<div class="settings-row"><label for="setting-rollover">按键无冲<small>键盘同时上报按键的模式</small></label><div class="settings-actions"><select id="setting-rollover" class="select" disabled><option value="">—</option><option value="0">6KRO</option><option value="1">NKRO</option></select><button id="apply-rollover" class="button" type="button" disabled>写入</button></div></div>
+<div class="settings-row"><label for="setting-sleep">休眠超时<small>无操作后进入休眠的时间（秒）</small></label><div class="settings-actions"><input id="setting-sleep" class="input" type="number" min="0" max="3600" step="1" placeholder="—" required disabled><button id="apply-sleep" class="button" type="button" disabled>写入</button></div></div>
+<div class="settings-row"><label for="setting-wake">唤醒模式<small>从键盘休眠状态恢复的方式</small></label><div class="settings-actions"><select id="setting-wake" class="select" disabled><option value="">—</option><option value="0">Esc 键</option><option value="1">任意键</option></select><button id="apply-wake" class="button" type="button" disabled>写入</button></div></div>
 </div>
 <div class="rgb-footer"><p id="settings-status" class="state" role="status">连接键盘后可读取设备设置。</p><button id="settings-refresh" class="button" type="button" disabled>刷新设置与信息</button></div>
 </section>
@@ -109,5 +109,5 @@
 <div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
 </section>
 </div></main>
-<script type="module" src="app.mjs?v=16"></script>
+<script type="module" src="app.mjs?v=17"></script>
 </body></html>
