@@ -51,3 +51,15 @@ body.app main .key-groups button[aria-pressed="true"],body.app main .key-options
 body.app main #profile-actions[hidden]{display:none}
 
 body.app main .layout-toolbar.keymap-context{margin:0 0 16px}
+
+/* System key tester. */
+body.app main #tester-panel[hidden]{display:none}
+.tester-capture{border:1px dashed var(--color-border-strong);border-radius:var(--radius-sm);padding:12px;cursor:text;outline-offset:2px}
+.tester-capture:focus{outline:2px solid var(--color-primary)}
+.tester-stats,.tester-legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.tester-dot{display:inline-block;width:12px;height:12px;border:1px solid var(--color-border-strong);border-radius:3px;margin-right:5px;vertical-align:middle}
+.tester-dot.held,.keycap.test-held .cap{background:#2563eb;color:white;border-color:#1d4ed8}
+.tester-dot.seen,.keycap.test-seen .cap{background:#15803d;color:white;border-color:#166534}
+.tester-dot.unavailable,.keycap.test-unavailable .cap{opacity:.45;border-style:dashed}
+.tester-events{width:100%;text-align:left;font-family:ui-monospace,monospace}
+.tester-events td,.tester-events th{padding:5px 8px;overflow-wrap:anywhere}

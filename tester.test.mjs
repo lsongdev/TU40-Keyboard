@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {createTester,referenceKeys} from './tester.mjs';
+const t=createTester(), ref=referenceKeys('General42');
+assert.equal(ref.size,42);
+assert.equal([...ref.values()].filter(k=>k.code).length,40);
+assert.equal(ref.get(1).code,'KeyQ');
+assert.equal(ref.get(47).code,'ArrowRight');
+assert.equal(ref.get(35).code,undefined);
+assert.equal(referenceKeys('Planck48').size,0);
+const q={code:'KeyQ',key:'q'}, w={code:'KeyW',key:'w'};
+assert.equal(t.record('down',q),true);
+assert.equal(t.record('down',{...q,repeat:true}),false);
+assert.equal(t.record('down',w),true);
+assert.equal(t.pressed.size,2);
+assert.equal(t.record('up',q),true);
+assert.equal(t.pressed.size,1);
+assert.equal(t.seen.size,2);
+t.release();
+assert.equal(t.pressed.size,0);
+assert.equal(t.seen.size,2);
+for(let i=0;i<15;i++){t.record('down',q);t.record('up',q);}
+assert.equal(t.events.length,20);
+t.clear();
+assert.equal(t.events.length,0);
+assert.equal(t.seen.size,0);

@@ -4,11 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TU40M 键盘配置</title>
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
-<link rel="stylesheet" href="keyboard.css?v=5">
+<link rel="stylesheet" href="keyboard.css?v=6">
 <body class="app"><main>
 <header class="app-header"><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
 <button id="tab-rgb" class="tab" aria-selected="false">RGB</button>
+<button id="tab-tester" class="tab" aria-selected="false">Tester</button>
 </nav><button id="connect" class="button primary">连接键盘</button></div></header>
 <section class="card"><div class="layout-toolbar" aria-label="键盘配置选择">
 <div class="choice-row"><span>Layout</span><div class="choice-buttons" id="physical-layout-buttons" role="group" aria-label="Layout"></div></div>
@@ -29,6 +30,16 @@
 <button class="button" id="restore">导入备份</button><input class="input" id="file" type="file" accept=".json" hidden>
 <button id="save" class="button primary">写入键盘</button>
 </div><p class="state">分配按键会更新当前草稿，写入键盘后生效。</p></section>
+<section id="tester-panel" class="card" hidden>
+<div class="assignment-heading"><h2>Tester</h2><button id="tester-clear" class="button" type="button">清空</button></div>
+<div id="tester-capture" class="tester-capture" tabindex="0" aria-label="键盘测试输入区">点击此处后按键测试（Tab 会移动焦点，可再次点击继续）。</div>
+<p id="tester-reference" class="state"></p>
+<div class="tester-stats"><span>已收到 <strong id="tester-seen">0</strong> 种键码</span><span>参考键位 <strong id="tester-matched">0 / 40</strong></span><span>同时按下 <strong id="tester-held">0</strong></span></div>
+<p>当前按下：<span id="tester-pressed">—</span></p>
+<div class="tester-legend"><span><i class="tester-dot held"></i>按下</span><span><i class="tester-dot seen"></i>已测试</span><span><i class="tester-dot"></i>未测试</span><span><i class="tester-dot unavailable"></i>无系统键码／未映射</span></div>
+<details open><summary>最近 20 条按键事件</summary><div class="scroll"><table class="tester-events"><thead><tr><th>事件</th><th>code</th><th>key</th><th>location</th></tr></thead><tbody id="tester-events"></tbody></table></div></details>
+<p class="state">仅测试浏览器收到的系统事件，不能区分不同键盘或验证 Fn、灯光等内部功能。测试记录只保存在当前页面内存中。</p>
+</section>
 <div id="rgb-panel" hidden><section class="card"><h2>RGB 灯效</h2>
 <p>背光按预设和分区设置，底灯单独设置。</p>
 <nav class="toolbar">
@@ -55,5 +66,5 @@
 <button id="indicator-save" class="button primary" disabled>写入指示灯</button></nav>
 <p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p></section>
 </div></main>
-<script type="module" src="app.mjs?v=5"></script>
+<script type="module" src="app.mjs?v=6"></script>
 </body></html>

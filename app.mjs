@@ -3,7 +3,8 @@ import { labels, words, readCommands, writeCommands, send, read } from './protoc
 import { backlight, underglow, rgbCommands, updateIndicator } from './rgb.mjs';
 
 import { html, render as mount } from 'https://lsong.org/scripts/react/index.js';
-import { Keyboard, loadLayout } from './keyboard.mjs?v=4';
+import { Keyboard, loadLayout } from './keyboard.mjs?v=6';
+import { createTester, referenceKeys } from './tester.mjs?v=6';
 import { hexCode, keyLabel, keyGroups } from './keycodes.mjs?v=4';
 
 const byId = id => document.getElementById(id);
@@ -13,6 +14,7 @@ const [matrixGeometry, general42Geometry] = await Promise.all([
 ]);
 let geometry = general42Geometry;
 let selectedKey = 0, mode = 'keymap';
+const tester = createTester();
 function choices(id, names) {
   const host = byId(id + '-buttons');
   let value = '0', disabled = false;
@@ -136,13 +138,37 @@ function render() {
   controls();
 }
 
+function renderTester(reference) {
+  const mapped = [...reference.values()].filter(key => key.code);
+  const matching = mapped.filter(key => tester.seen.has(key.code)).length;
+  byId('tester-reference').textContent = reference.size
+    ? '按 General42 样本第一层的键码高亮参考位置；重映射、切层后的事件仍显示在记录中。'
+    : '此布局没有经过确认的系统键码参考映射，仅显示事件记录。';
+  byId('tester-seen').textContent = tester.seen.size;
+  byId('tester-matched').textContent = mapped.length ? matching + ' / ' + mapped.length : '—';
+  byId('tester-held').textContent = tester.pressed.size;
+  byId('tester-pressed').textContent = [...tester.pressed].join(' · ') || '—';
+  byId('tester-events').replaceChildren(...tester.events.map(event => {
+    const tr = document.createElement('tr');
+    for (const value of [event.type === 'down' ? 'Down' : 'Up', event.code, event.key, event.location]) {
+      const td = document.createElement('td');
+      td.textContent = String(value);
+      tr.append(td);
+    }
+    return tr;
+  }));
+}
 function redrawKeyboard() {
   const preset = activePreset();
+  const reference = mode === 'tester' ? referenceKeys(labels[Number(layoutPicker.value)]) : undefined;
+  if (reference) renderTester(reference);
   mount(html`<${Keyboard} layout=${geometry} mode=${mode} selected=${selectedKey}
     codes=${draft?.slice(page() * 48, page() * 48 + 48)}
+    testReference=${reference} testPressed=${tester.pressed} testSeen=${tester.seen}
     colors=${preset.assignment.map(zone => preset.zones[zone].color)}
     zones=${preset.assignment} target=${target.value}
     onSelect=${index => {
+      if (mode === 'tester') { byId('tester-capture').focus(); return; }
       if (busy || (mode === 'keymap' && !valid())) return;
       selectedKey = index;
       keyInput.value = draft ? hexCode(draft[page() * 48 + index]) : '';
@@ -162,15 +188,38 @@ function redrawKeyboard() {
 
 function switchMode(next) {
   if (busy || !valid()) return;
+  tester.release();
   mode = next;
+  byId('tester-panel').hidden = next !== 'tester';
   byId('keymap-panel').hidden = next !== 'keymap';
   byId('profile-actions').hidden = next !== 'keymap';
   byId('rgb-panel').hidden = next !== 'rgb';
-  for (const name of ['keymap', 'rgb']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
+  for (const name of ['keymap', 'rgb', 'tester']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
   redrawKeyboard();
+  if (next === 'tester') byId('tester-capture').focus();
 }
 byId('tab-keymap').onclick = () => switchMode('keymap');
 byId('tab-rgb').onclick = () => switchMode('rgb');
+byId('tab-tester').onclick = () => switchMode('tester');
+const capture = byId('tester-capture');
+capture.onclick = () => capture.focus();
+byId('tester-clear').onclick = () => { tester.clear(); redrawKeyboard(); capture.focus(); };
+window.addEventListener('keydown', event => {
+  if (mode !== 'tester' || document.activeElement !== capture) return;
+  // Leave Tab navigation intact so users can exit the capture area by keyboard.
+  if (event.code !== 'Tab') event.preventDefault();
+  if (tester.record('down', event)) redrawKeyboard();
+}, true);
+window.addEventListener('keyup', event => {
+  if (mode === 'tester' && tester.record('up', event)) redrawKeyboard();
+}, true);
+function releaseTester() {
+  if (mode !== 'tester' || !tester.pressed.size) return;
+  tester.release();
+  redrawKeyboard();
+}
+window.addEventListener('blur', releaseTester);
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseTester(); });
 keyInput.oninput = () => {
   if (draft && keyInput.validity.valid) {
     draft[page() * 48 + selectedKey] = parseInt(keyInput.value, 16);
@@ -185,6 +234,7 @@ keyZone.onchange = () => {
   redrawKeyboard();
 };
 layoutPicker.onchange = () => {
+  tester.clear();
   const name = labels[Number(layoutPicker.value)];
   geometry = name === 'General42' ? general42Geometry : matrixGeometry;
   const indices = geometry.keys.map(key => key.matrix[0] * geometry.matrix.cols + key.matrix[1]);
