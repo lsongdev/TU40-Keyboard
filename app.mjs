@@ -6,7 +6,11 @@ import { html, render as mount } from 'https://lsong.org/scripts/react/index.js'
 import { Keyboard, loadLayout } from './keyboard.mjs';
 
 const byId = id => document.getElementById(id);
-const geometry = await loadLayout('./layouts/matrix.json');
+const [matrixGeometry, general42Geometry] = await Promise.all([
+  loadLayout('./layouts/matrix.json'),
+  loadLayout('./layouts/general42.json'),
+]);
+let geometry = general42Geometry;
 let selectedKey = 0, mode = 'keymap';
 const layoutPicker = byId('physical-layout');
 for (const [index, name] of labels.entries()) layoutPicker.add(new Option(name, index));
@@ -114,7 +118,14 @@ keyZone.onchange = () => {
   redrawKeyboard();
 };
 layoutPicker.onchange = () => {
-  byId('layout-note').textContent = labels[Number(layoutPicker.value)] + '：物理布局待核实，当前使用电气矩阵视图。';
+  const name = labels[Number(layoutPicker.value)];
+  geometry = name === 'General42' ? general42Geometry : matrixGeometry;
+  const indices = geometry.keys.map(key => key.matrix[0] * geometry.matrix.cols + key.matrix[1]);
+  if (!indices.includes(selectedKey)) selectedKey = indices[0];
+  byId('layout-note').textContent = name === 'General42'
+    ? 'General42：42 个有效矩阵位置已确认；键帽实际位置、尺寸及灯珠映射待核实。'
+    : name + '：物理布局待核实，当前使用 48 格电气矩阵视图。';
+  render();
 };
 
 async function operation(action) {
