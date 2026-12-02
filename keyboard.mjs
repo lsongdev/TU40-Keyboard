@@ -34,7 +34,7 @@ export function Keycap({ keyInfo, index, mode, selected, code, color, zone, targ
 export function Keyboard({ layout, mode, selected, codes, colors, zones, target, onSelect }) {
   const width = Math.max(...layout.keys.map(k => k.x + k.w));
   const height = Math.max(...layout.keys.map(k => k.y + k.h));
-  return html`<div class="keyboard" style=${{width: width * 52 + 'px', height: height * 52 + 'px'}}>
+  return html`<div class="keyboard" style=${{width: width * 64 + 'px', maxWidth: '100%', minWidth: width * 42 + 'px', aspectRatio: width + ' / ' + height}}>
     ${layout.keys.map(k => {
       const index = k.matrix[0] * layout.matrix.cols + k.matrix[1];
       return html`<${Keycap} key=${index} keyInfo=${{...k, x:k.x/width, y:k.y/height,w:k.w/width,h:k.h/height}} index=${index}

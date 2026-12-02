@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="keyboard.css">
 <body class="app"><main>
 <header><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><button id="connect" class="button primary">连接键盘</button></header>
-<section class="card"><nav class="toolbar">
+<section class="card"><nav class="toolbar layout-toolbar" aria-label="键盘配置选择">
 <label>Layout <select id="physical-layout" class="select"></select></label>
 <label>Profile <select id="slot" class="select"></select></label>
 <label id="layer-field">Layer <select id="layer" class="select"></select></label>
@@ -15,7 +15,7 @@
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
 <button id="tab-rgb" class="tab" aria-selected="false">RGB</button>
 </nav><p id="status" class="state" role="status">用 USB 接入 TU42M，再连接键盘。</p></section>
-<section class="card"><h2>Keyboard</h2><p id="layout-note">General42：42 键 · 12U × 4U（照片推算，物理映射及灯珠待真机核实）。</p><div class="scroll"><div id="matrix"></div></div></section>
+<section class="card keyboard-card"><h2>Keyboard</h2><p id="layout-note">General42：42 键 · 12U × 4U（照片推算，物理映射及灯珠待真机核实）。</p><div class="scroll"><div id="matrix"></div></div></section>
 <section id="keymap-panel" class="card"><h2>Keymap</h2>
 <nav class="toolbar">
 <button class="button" id="load">读取键盘</button><button class="button" id="backup">导出备份</button>
