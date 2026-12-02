@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TU40M 键盘配置</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf0eb;color:#17261f;font:15px system-ui}main{max-width:1040px;margin:auto;padding:48px 22px}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:22px}h1{font-size:clamp(26px,5vw,44px);margin:0;letter-spacing:-.05em}section{background:white;border:1px solid #cbd6cc;border-radius:18px;padding:22px;margin:15px 0}button,select,input{font:inherit;border:1px solid #aebfb4;border-radius:8px;padding:9px;background:white;color:inherit}button{cursor:pointer}button:disabled,select:disabled,input:disabled{opacity:.45;cursor:default}.primary{background:#18573f;color:white;border-color:#18573f}.matrix{display:grid;grid-template-columns:repeat(12,minmax(62px,1fr));gap:7px}.scroll{overflow:auto}.matrix label,.rotary label{display:grid;gap:4px;font-size:11px;color:#465f53}.matrix input,.rotary input{width:100%;font:13px ui-monospace,monospace}h2{font-size:18px;margin:0 0 14px}.rotary{display:grid;grid-template-columns:repeat(6,minmax(85px,1fr));gap:7px}.state{min-height:24px;margin:10px 0 0;color:#315749}details{margin-top:18px}p{line-height:1.55}
+</style>
+<main>
+<header><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><button id="connect" class="primary">连接键盘</button></header>
+<section><nav>
+<label>配列 <select id="slot"></select></label>
+<label>层 <select id="layer"></select></label>
+<button id="load">读取键盘</button><button id="backup">导出备份</button>
+<button id="restore">导入备份</button><input id="file" type="file" accept=".json" hidden>
+<button id="save" class="primary">写入键盘</button>
+</nav><p id="status" class="state" role="status">用 USB 接入 TU42M，再连接键盘。</p></section>
+<section><h2>按键矩阵</h2><p>输入四位十六进制 TuStation 键码。行列是电气矩阵坐标。</p><div class="scroll"><div id="matrix" class="matrix"></div></div>
+<details><summary>旋钮键码</summary><div class="scroll"><div id="rotary" class="rotary"></div></div></details></section>
+</main>
+<script type="module" src="app.mjs"></script>
+</html>
