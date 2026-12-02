@@ -6,6 +6,7 @@ import { backlight, underglow, rgbCommands, updateIndicator } from './rgb.mjs';
 import { html, render as mount } from 'https://lsong.org/scripts/react/index.js';
 import { Keyboard, loadLayout } from './keyboard.mjs?v=11';
 import { createTester, referenceKeys } from './tester.mjs?v=7';
+import { settings, deviceDetails, decodeSetting, encodeSetting } from './settings.mjs';
 import { hexCode, keyLabel, keyGroups } from './keycodes.mjs?v=5';
 
 const byId = id => document.getElementById(id);
@@ -102,6 +103,7 @@ function renderPalette() {
 }
 function controls() {
   renderDeviceInfo();
+  renderSettings();
   macros.render();
   connect.disabled = busy;
   byId('rgb-save').disabled = busy || !ready();
@@ -199,6 +201,86 @@ function renderDeviceInfo() {
   byId('device-usb').textContent = connected ? hex(device.vendorId) + ':' + hex(device.productId) : '—';
   byId('device-layout').textContent = connected ? labels[layout] || '—' : '—';
 }
+const settingsStatus = byId('settings-status');
+const settingsRefresh = byId('settings-refresh');
+const storedSettings = new Map();
+const settingInput = id => byId('setting-' + id);
+
+function renderSettings() {
+  settingsRefresh.disabled = busy || !ready();
+  for (const { id, max } of settings) {
+    const input = settingInput(id);
+    const enabled = ready() && storedSettings.has(id);
+    const value = Number(input.value);
+    input.disabled = busy || !enabled;
+    byId('apply-' + id).disabled = input.disabled || input.value === '' ||
+      !Number.isInteger(value) || value < 0 || value > max || value === storedSettings.get(id);
+  }
+}
+function resetSettings() {
+  storedSettings.clear();
+  for (const { id } of settings) settingInput(id).value = '';
+  for (const { id } of deviceDetails) byId('device-' + id).textContent = '—';
+  settingsStatus.textContent = '连接键盘后可读取设备设置。';
+}
+async function refreshSettings() {
+  const selected = device;
+  const failures = [];
+  settingsStatus.textContent = '正在读取设备设置与信息…';
+  for (const item of [...settings, ...deviceDetails]) {
+    if (device !== selected) return;
+    try {
+      const bytes = await read(selected, item.get);
+      if (device !== selected) return;
+      if (item.decode) byId('device-' + item.id).textContent = item.decode(bytes);
+      else {
+        const value = decodeSetting(item, bytes);
+        storedSettings.set(item.id, value);
+        settingInput(item.id).value = value;
+      }
+    } catch {
+      if (device !== selected) return;
+      failures.push(item.name);
+      if (item.decode) byId('device-' + item.id).textContent = '—';
+      else {
+        storedSettings.delete(item.id);
+        settingInput(item.id).value = '';
+      }
+    }
+  }
+  settingsStatus.textContent = failures.length ? `读取失败：${failures.join('、')}` : '已读取设备设置与信息。';
+}
+settingsRefresh.onclick = () => operation(refreshSettings);
+for (const setting of settings) {
+  const { id, name } = setting;
+  settingInput(id).oninput = renderSettings;
+  byId('apply-' + id).onclick = () => operation(async () => {
+    const selected = device;
+    const requested = Number(settingInput(id).value);
+    settingsStatus.textContent = `正在写入${name}…`;
+    try {
+      await send(selected, setting.set, encodeSetting(setting, requested));
+      let actual;
+      for (const delay of [200, 500]) {
+        await new Promise(resolve => setTimeout(resolve, delay));
+        if (device !== selected) return;
+        actual = decodeSetting(setting, await read(selected, setting.get));
+        if (device !== selected) return;
+        if (actual === requested) break;
+      }
+      storedSettings.set(id, actual);
+      settingInput(id).value = actual;
+      settingsStatus.textContent = actual === requested ? `${name}已写入，回读一致。`
+        : `${name}回读与请求值不同，已显示设备当前值。`;
+    } catch (error) {
+      if (device !== selected) return;
+      storedSettings.delete(id);
+      settingInput(id).value = '';
+      settingsStatus.textContent = `${name}写入或回读失败，请刷新后核对。${error.message}`;
+    }
+  });
+}
+
 function switchMode(next) {
   if (busy || !valid()) return;
   tester.release();
@@ -207,7 +289,6 @@ function switchMode(next) {
   byId('settings-panel').hidden = next !== 'settings';
   byId('keyboard-card').hidden = next === 'settings';
   byId('global-layout').hidden = next === 'settings';
-  if (next === 'settings') renderDeviceInfo();
   byId('macro-panel').hidden = next !== 'macro';
   byId('tester-panel').hidden = next !== 'tester';
   byId('keymap-panel').hidden = next !== 'keymap';
@@ -216,6 +297,7 @@ function switchMode(next) {
   redrawKeyboard();
   if (next === 'tester') byId('tester-capture').focus();
   if (next === 'macro') macros.activate();
+  if (next === 'settings' && ready() && !storedSettings.size) operation(refreshSettings);
 }
 byId('tab-keymap').onclick = () => switchMode('keymap');
 byId('tab-rgb').onclick = () => switchMode('rgb');
@@ -295,6 +377,7 @@ connect.onclick = () => operation(async () => {
   if (ready()) {
     await device.close();
     device = undefined;
+    resetSettings();
     macros.reset();
     draft = indicatorBytes = undefined;
     connect.textContent = '连接键盘';
@@ -320,11 +403,13 @@ connect.onclick = () => operation(async () => {
   connect.textContent = '断开键盘';
   await loadBank();
   if (mode === 'macro') { macros.reset(); await macros.loadSelected(); }
+  if (mode === 'settings' && device === selected) await refreshSettings();
 });
 
 navigator.hid?.addEventListener('disconnect', event => {
   if (event.device !== device) return;
   device = draft = indicatorBytes = undefined;
+  resetSettings();
   macros.reset();
   connect.textContent = '连接键盘';
   render();

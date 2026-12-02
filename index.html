@@ -50,11 +50,11 @@
 <section class="card rgb-card">
 <div class="assignment-heading"><h2>Settings</h2></div>
 <div class="settings-rows">
-<label class="settings-row"><span>按键无冲<small>键盘同时上报按键的模式</small></span><select class="select" disabled aria-label="按键无冲"><option>—</option><option>6KRO</option><option>NKRO</option></select></label>
-<label class="settings-row"><span>休眠超时<small>无操作后进入休眠的时间（秒）</small></span><input class="input" type="number" min="0" placeholder="—" disabled aria-label="休眠超时（秒）"></label>
-<label class="settings-row"><span>唤醒模式<small>从键盘休眠状态恢复的方式</small></span><select class="select" disabled aria-label="唤醒模式"><option>—</option><option>Esc 键</option><option>任意键</option></select></label>
+<div class="settings-row"><label for="setting-rollover">按键无冲<small>键盘同时上报按键的模式</small></label><div class="toolbar"><select id="setting-rollover" class="select" disabled><option value="">—</option><option value="0">6KRO</option><option value="1">NKRO</option></select><button id="apply-rollover" class="button" type="button" disabled>写入</button></div></div>
+<div class="settings-row"><label for="setting-sleep">休眠超时<small>无操作后进入休眠的时间（秒）</small></label><div class="toolbar"><input id="setting-sleep" class="input" type="number" min="0" max="3600" step="1" placeholder="—" required disabled><button id="apply-sleep" class="button" type="button" disabled>写入</button></div></div>
+<div class="settings-row"><label for="setting-wake">唤醒模式<small>从键盘休眠状态恢复的方式</small></label><div class="toolbar"><select id="setting-wake" class="select" disabled><option value="">—</option><option value="0">Esc 键</option><option value="1">任意键</option></select><button id="apply-wake" class="button" type="button" disabled>写入</button></div></div>
 </div>
-<p class="rgb-hint">这三项设置的设备读写协议尚未确认，暂时不可修改。</p>
+<div class="rgb-footer"><p id="settings-status" class="state" role="status">连接键盘后可读取设备设置。</p><button id="settings-refresh" class="button" type="button" disabled>刷新设置与信息</button></div>
 </section>
 <section class="card rgb-card">
 <div class="assignment-heading"><h2>Device Information</h2></div>
@@ -63,10 +63,9 @@
 <div><dt>设备名称</dt><dd id="device-name">—</dd></div>
 <div><dt>USB VID / PID</dt><dd id="device-usb">—</dd></div>
 <div><dt>物理配列</dt><dd id="device-layout">—</dd></div>
-<div><dt>固件版本</dt><dd>—</dd></div>
-<div><dt>序列号</dt><dd>—</dd></div>
+<div><dt>固件版本</dt><dd id="device-version">—</dd></div>
+<div><dt>序列号</dt><dd id="device-serial">—</dd></div>
 </dl>
-<p class="rgb-hint">连接后自动显示可读取的设备信息。固件版本和序列号的读取协议尚未确认。</p>
 </section>
 </div>
 <div id="rgb-panel" hidden>
@@ -110,5 +109,5 @@
 <div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
 </section>
 </div></main>
-<script type="module" src="app.mjs?v=15"></script>
+<script type="module" src="app.mjs?v=16"></script>
 </body></html>
