@@ -69,6 +69,15 @@
 <div><dt>序列号</dt><dd id="device-serial">—</dd></div>
 </dl>
 </section>
+<section class="card rgb-card">
+<div class="assignment-heading"><h2>Firmware Update</h2></div>
+<div class="settings-rows">
+<div class="settings-row"><label>固件<small>仓库内已知原厂固件 · TU40M 3.4.8</small></label><span>205 KiB</span></div>
+<div class="settings-row"><label>DFU<small>请先按设备说明手动进入升级模式，再连接。</small></label><div class="settings-actions"><span id="dfu-info">未连接</span><button id="dfu-connect" type="button" class="button">连接 DFU</button></div></div>
+</div>
+<progress id="dfu-progress" max="1" value="0" style="width:100%"></progress>
+<div class="rgb-footer"><p id="dfu-status" class="state" role="status">仅支持已确认的型号与 Bootloader 2.0.0；刷机前请备份配置。</p><button id="dfu-flash" class="button primary" type="button" disabled>刷入固件</button></div>
+</section>
 </div>
 <div id="rgb-panel" hidden>
 <section class="card rgb-card">
@@ -112,5 +121,5 @@
 <div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
 </section>
 </div></main>
-<script type="module" src="app.mjs?v=21"></script>
+<script type="module" src="app.mjs?v=22"></script>
 </body></html>

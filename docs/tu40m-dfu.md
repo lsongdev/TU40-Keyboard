@@ -48,3 +48,7 @@
 样本没有 `DfuSe` 文件头或标准 DFU 文件尾标记，起始字节也不像可直接识别的 Cortex-M 向量表。文件的字节熵约为 7.999 bit/byte。这些观察只能说明尚未识别其内部表示，无法判断是加密、压缩还是其他封装。
 
 网页把原始字节送给 Bootloader。`0x3C00` 是网页传给 Bootloader 的地址，其是否对应 MCU Flash 的物理偏移、是否等于应用链接地址，以及 Bootloader 是否接受自编译的裸二进制，均未验证。自制固件还需要明确 PCB 版本、主控、矩阵及 RGB 引脚、无线模块接口和可恢复的烧录路径。
+
+## Configurator implementation
+
+The Settings page provides an experimental WebUSB updater for the bundled 3.4.8 image. It requires manual DFU entry, the exact recorded USB product and interface, Bootloader 2.0.0 and an explicit TU40M token in the USB serial. The vendor serial decoder is not yet understood; encoded identifiers are deliberately rejected until verified. The updater checks the pinned image size and SHA-256 before erase, follows the recorded 2.0.0 sequence, and requires manual replug and firmware version verification. No automatic reboot command, arbitrary binary upload, or 2.0.1 path is enabled. Browser and hardware tests are still required.

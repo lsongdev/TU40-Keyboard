@@ -10,7 +10,7 @@ The goal is to build a lightweight, extensible keyboard ecosystem around open st
 - **RGB** — configure per-key backlighting, lighting zones, underglow, and indicator LEDs.
 - **Macro** — record and edit key sequences, combinations, and delays, then assign macros to keys.
 - **Tester** — inspect keyboard events and visualize pressed and tested keys.
-- **Settings** — view connected device information; rollover, sleep timeout and wake mode controls are reserved until their protocol is verified.
+- **Settings** — read and configure rollover, sleep timeout and wake mode; view firmware version and device identity.
 - **Backup** — import and export keymap profiles as JSON.
 
 ## Getting started
@@ -45,7 +45,7 @@ The keyboard tester works without a WebHID connection and can also be used with 
 
 The current configurator implements the TuStation protocol for TU40M (USB product name TU42M Keyboard, VID/PID `5455:4267`). It supports four profiles, four layers per profile, 16 backlight presets, five lighting zones, and 32 macro slots with up to 120 actions each.
 
-General42 has a photo-derived physical layout; other layouts currently use the electrical matrix view. Physical mapping and some lighting effects still need hardware validation. Backlight readback has not been confirmed, and the lighting preview represents local configuration rather than actual device state. Bluetooth pairing and firmware flashing are not yet implemented in the configurator.
+General42 has a photo-derived physical layout; other layouts currently use the electrical matrix view. Physical mapping and some lighting effects still need hardware validation. Backlight readback has not been confirmed, and the lighting preview represents local configuration rather than actual device state. Bluetooth pairing is not implemented. Settings includes an experimental WebUSB firmware updater for the bundled TU40M 3.4.8 image and Bootloader 2.0.0, gated on explicit USB model identification and SHA-256 validation. Browser flashing and automatic bootloader entry are not yet verified.
 
 ## Technical documentation
 

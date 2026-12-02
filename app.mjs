@@ -1,3 +1,4 @@
+import { setupFirmware } from './dfu.mjs';
 import { setupMacros } from './macro-ui.mjs?v=2';
 import { labels, words, readCommands, writeCommands, send, read } from './protocol.mjs';
 
@@ -58,6 +59,7 @@ for (let i = 0; i < 5; i++) keyZone.add(new Option(`分区 ${i + 1}`, i));
 const { connect, backup, restore, file, save, status, matrix, rotary } =
   Object.fromEntries(['connect', 'backup', 'restore', 'file', 'save', 'status', 'matrix', 'rotary'].map(id => [id, byId(id)]));
 let device, layout, draft, indicatorBytes, busy = false;
+let firmwareUI;
 const bank = () => Number(slot.value);
 const page = () => Number(layer.value);
 const report = message => { status.textContent = message; };
@@ -104,6 +106,7 @@ function renderPalette() {
 function controls() {
   renderDeviceInfo();
   renderSettings();
+  firmwareUI?.render();
   macros.render();
   connect.disabled = busy;
   byId('rgb-save').disabled = busy || !ready();
@@ -659,3 +662,5 @@ byId('indicator-save').onclick = () => {
   });
 };
 render();
+
+firmwareUI = setupFirmware({ operation, isBusy: () => busy });
