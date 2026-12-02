@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {backlight} from './rgb.mjs';
+test('all documented effect IDs and lengths',()=>{for(let effect=0;effect<7;effect++){const b=backlight(1,[{keys:[0,13],effect,color:'#ff0000',colors:['#ff0000','#00ff00'],bounds:[0,16]}]);assert.equal(b.length,513);assert.equal(b[33],effect);assert.equal(b[3],1);assert.equal(b[9],32);if(effect>=2&&effect<=3){assert.equal(b[36],1);assert.equal(b[37],32);}}});

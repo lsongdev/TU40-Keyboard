@@ -44,7 +44,7 @@ export async function send(device, command, data) {
   }
 }
 
-export async function read(device, command, responses = [command]) {
+export async function read(device, command, responses = [command], data) {
   const decode = decoder(responses);
   let timer, listener;
   try {
@@ -55,7 +55,7 @@ export async function read(device, command, responses = [command]) {
       };
       device.addEventListener('inputreport', listener);
       timer = setTimeout(() => reject(Error('设备响应超时')), 2500);
-      send(device, command).catch(reject);
+      send(device, command, data).catch(reject);
     });
   } finally {
     clearTimeout(timer);

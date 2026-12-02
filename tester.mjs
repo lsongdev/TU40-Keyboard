@@ -16,6 +16,8 @@ for(let i=0;i<26;i++) domCodes.set(4+i,'Key'+String.fromCharCode(65+i));
 for(let i=0;i<10;i++) domCodes.set(30+i,'Digit'+'1234567890'[i]);
 for(let i=0;i<12;i++) domCodes.set(58+i,'F'+(i+1));
 
+export const usageForCode = code => [...domCodes].find(([, dom]) => dom === code)?.[0];
+
 export function referenceKeys(layoutName) {
   if (layoutName !== 'General42') return new Map();
   return new Map(general42.flatMap((usage,index) => usage

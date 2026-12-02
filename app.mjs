@@ -1,11 +1,12 @@
+import { setupMacros } from './macro-ui.mjs';
 import { labels, words, readCommands, writeCommands, send, read } from './protocol.mjs';
 
 import { backlight, underglow, rgbCommands, updateIndicator } from './rgb.mjs';
 
 import { html, render as mount } from 'https://lsong.org/scripts/react/index.js';
-import { Keyboard, loadLayout } from './keyboard.mjs?v=10';
-import { createTester, referenceKeys } from './tester.mjs?v=6';
-import { hexCode, keyLabel, keyGroups } from './keycodes.mjs?v=4';
+import { Keyboard, loadLayout } from './keyboard.mjs?v=11';
+import { createTester, referenceKeys } from './tester.mjs?v=7';
+import { hexCode, keyLabel, keyGroups } from './keycodes.mjs?v=5';
 
 const byId = id => document.getElementById(id);
 const [matrixGeometry, general42Geometry] = await Promise.all([
@@ -100,6 +101,7 @@ function renderPalette() {
   }));
 }
 function controls() {
+  macros.render();
   connect.disabled = busy;
   byId('rgb-save').disabled = busy || !ready();
   byId('indicator-read').disabled = busy || !ready();
@@ -163,12 +165,13 @@ function redrawKeyboard() {
   const preset = activePreset();
   const reference = mode === 'tester' ? referenceKeys(labels[Number(layoutPicker.value)]) : undefined;
   if (reference) renderTester(reference);
-  mount(html`<${Keyboard} layout=${geometry} mode=${mode} selected=${selectedKey}
+  mount(html`<${Keyboard} layout=${geometry} mode=${mode === 'macro' ? 'keymap' : mode} selected=${selectedKey}
     codes=${draft?.slice(page() * 48, page() * 48 + 48)}
     testReference=${reference} testPressed=${tester.pressed} testSeen=${tester.seen}
     colors=${preset.assignment.map(zone => preset.zones[zone].color)}
     zones=${preset.assignment} target=${target.value}
     onSelect=${index => {
+      if (mode === 'macro') return;
       if (mode === 'tester') { byId('tester-capture').focus(); return; }
       if (busy || (mode === 'keymap' && !valid())) return;
       selectedKey = index;
@@ -190,17 +193,20 @@ function redrawKeyboard() {
 function switchMode(next) {
   if (busy || !valid()) return;
   tester.release();
+  macros.stop();
   mode = next;
+  byId('macro-panel').hidden = next !== 'macro';
   byId('tester-panel').hidden = next !== 'tester';
   byId('keymap-panel').hidden = next !== 'keymap';
   byId('profile-actions').hidden = next !== 'keymap';
   byId('rgb-panel').hidden = next !== 'rgb';
-  for (const name of ['keymap', 'rgb', 'tester']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
+  for (const name of ['keymap', 'rgb', 'macro', 'tester']) byId('tab-' + name).setAttribute('aria-selected', String(next === name));
   redrawKeyboard();
   if (next === 'tester') byId('tester-capture').focus();
 }
 byId('tab-keymap').onclick = () => switchMode('keymap');
 byId('tab-rgb').onclick = () => switchMode('rgb');
+byId('tab-macro').onclick = () => switchMode('macro');
 byId('tab-tester').onclick = () => switchMode('tester');
 const capture = byId('tester-capture');
 capture.onclick = () => capture.focus();
@@ -275,6 +281,7 @@ connect.onclick = () => operation(async () => {
   if (ready()) {
     await device.close();
     device = undefined;
+    macros.reset();
     draft = indicatorBytes = undefined;
     connect.textContent = '连接键盘';
     render();
@@ -303,6 +310,7 @@ connect.onclick = () => operation(async () => {
 navigator.hid?.addEventListener('disconnect', event => {
   if (event.device !== device) return;
   device = draft = indicatorBytes = undefined;
+  macros.reset();
   connect.textContent = '连接键盘';
   render();
   report('键盘已拔出');
@@ -348,15 +356,17 @@ file.onchange = () => operation(async () => {
   render();
   report('已载入草稿。点击写入键盘后生效。');
 });
+const macros = setupMacros({getDevice:()=>device,operate:operation,isBusy:()=>busy});
 const target = byId('rgb-target'), effect = byId('rgb-effect'), preset = byId('rgb-preset');
 const zonePick = byId('rgb-zone');
 const speed = byId('rgb-speed'), direction = byId('rgb-dir'), brightness = byId('rgb-brightness');
 const color = byId('rgb-color'), second = byId('rgb-color2'), rgbStatus = byId('rgb-status');
 for (let i = 1; i <= 16; i++) preset.add(new Option(String(i), i));
 
+const random = byId('rgb-random'), duration = byId('rgb-duration');
 const presets = Array.from({ length: 16 }, () => ({
   assignment: Array(48).fill(0),
-  zones: Array.from({ length: 5 }, () => ({ effect: 0, speed: 1, direction: 0, color: '#26c897', brightness: 70 })),
+  zones: Array.from({ length: 5 }, () => ({ effect: 0, speed: 1, direction: 0, color: '#26c897', color2: '#4569eb', random: false, duration: 1, brightness: 70 })),
 }));
 const activePreset = () => presets[Number(preset.value) - 1];
 const activeZone = () => activePreset().zones[Number(zonePick.value)];
@@ -367,6 +377,9 @@ function loadZone() {
   speed.value = zone.speed;
   direction.value = zone.direction;
   color.value = zone.color;
+  second.value = zone.color2;
+  random.checked = zone.random;
+  duration.value = zone.duration;
   brightness.value = zone.brightness;
   rgbFields();
 }
@@ -376,26 +389,30 @@ preset.onchange = () => {
 };
 zonePick.onchange = loadZone;
 for (const [field, key] of [[effect, 'effect'], [speed, 'speed'], [direction, 'direction'],
-  [color, 'color'], [brightness, 'brightness']]) {
+  [color, 'color'], [second, 'color2'], [random, 'random'], [duration, 'duration'], [brightness, 'brightness']]) {
   field.addEventListener('change', () => {
     if (target.value === 'backlight' && field.validity.valid) {
-      activeZone()[key] = key === 'color' ? field.value : Number(field.value);
+      activeZone()[key] = key === 'random' ? field.checked : key.startsWith('color') ? field.value : Number(field.value);
       redrawKeyboard();
     }
+    rgbFields();
   });
 }
 
 function rgbFields() {
-  const keys = target.value === 'backlight', solid = Number(effect.value) === 0;
+  const keys = target.value === 'backlight', fx = Number(effect.value), solid = fx === 0;
   byId('rgb-preset-field').hidden = !keys;
   byId('rgb-zone-field').hidden = !keys;
   byId('rgb-zones').hidden = !keys;
   keyZone.disabled = busy || !keys;
-  byId('rgb-dir-field').hidden = !keys || solid;
-  byId('rgb-speed-field').hidden = solid;
-  byId('rgb-color-field').hidden = keys && !solid;
-  byId('rgb-brightness-field').hidden = keys && !solid;
-  byId('rgb-color2-field').hidden = keys || solid;
+  byId('rgb-dir-field').hidden = !keys || fx !== 1;
+  byId('rgb-speed-field').hidden = solid || (keys && fx === 5);
+  byId('rgb-random-field').hidden = !keys || fx < 4;
+  byId('rgb-duration-field').hidden = !keys || fx !== 5;
+  const noColors = keys && (fx === 1 || (fx >= 4 && random.checked));
+  byId('rgb-color-field').hidden = noColors;
+  byId('rgb-brightness-field').hidden = noColors;
+  byId('rgb-color2-field').hidden = solid || noColors;
 }
 const rgbTabs = [...document.querySelectorAll('[data-rgb-target]')];
 for (const button of rgbTabs) button.onclick = () => {
@@ -405,7 +422,7 @@ for (const button of rgbTabs) button.onclick = () => {
 };
 target.onchange = () => {
   for (const button of rgbTabs) button.setAttribute('aria-pressed', String(button.dataset.rgbTarget === target.value));
-  const names = target.value === 'backlight' ? ['常亮', '彩虹'] : ['常亮', '渐变', '呼吸', '跑马灯', '跟随'];
+  const names = target.value === 'backlight' ? ['常亮', '彩虹', '渐变', '呼吸', '扫描', '单点亮', '水波纹'] : ['常亮', '渐变', '呼吸', '跑马灯', '跟随'];
   effect.replaceChildren(...names.map((name, index) => new Option(name, index)));
   if (target.value === 'backlight') preset.onchange();
   else rgbFields();
@@ -427,7 +444,9 @@ byId('rgb-save').onclick = () => {
       const data = keys
         ? backlight(Number(preset.value), activePreset().zones.map((zone, index) => ({
           ...zone,
-          keys: activePreset().assignment.flatMap((assigned, key) => assigned === index ? [key] : []),
+          colors: [zone.color, zone.color2],
+          keys: geometry.keys.map(k=>k.matrix[0]*12+k.matrix[1]).filter(key=>activePreset().assignment[key]===index),
+          bounds: (()=>{const ks=geometry.keys.filter(k=>activePreset().assignment[k.matrix[0]*12+k.matrix[1]]===index);return ks.length?[Math.round(Math.min(...ks.map(k=>k.x))*8),Math.round(Math.max(...ks.map(k=>k.x+k.w))*8)]:undefined;})(),
         })))
         : underglow(mode, Number(speed.value), mode ? [color.value, second.value] : [color.value], level);
       await send(device, rgbCommands[target.value], data);

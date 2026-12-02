@@ -1,5 +1,5 @@
 import { html } from 'https://lsong.org/scripts/react/index.js';
-import { hexCode, keyLabel, shiftLegend } from './keycodes.mjs?v=4';
+import { hexCode, keyLabel, shiftLegend } from './keycodes.mjs?v=5';
 
 export async function loadLayout(url) {
   const response = await fetch(url);

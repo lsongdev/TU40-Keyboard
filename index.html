@@ -4,11 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TU40M 键盘配置</title>
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
-<link rel="stylesheet" href="keyboard.css?v=9">
+<link rel="stylesheet" href="keyboard.css?v=10">
 <body class="app"><main>
 <header class="app-header"><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
 <button id="tab-rgb" class="tab" aria-selected="false">RGB</button>
+<button id="tab-macro" class="tab" aria-selected="false">Macro</button>
 <button id="tab-tester" class="tab" aria-selected="false">Tester</button>
 </nav><button id="connect" class="button primary">连接键盘</button></div></header>
 <section class="card"><div class="layout-toolbar" aria-label="键盘配置选择">
@@ -30,6 +31,14 @@
 <button class="button" id="restore">导入备份</button><input class="input" id="file" type="file" accept=".json" hidden>
 <button id="save" class="button primary">写入键盘</button>
 </div><p class="state">分配按键会更新当前草稿，写入键盘后生效。</p></section>
+<section id="macro-panel" class="card" hidden>
+<div class="assignment-heading"><h2>Macro</h2><span id="macro-count">0 / 120</span></div>
+<div class="toolbar"><label>宏槽 <select id="macro-slot"></select></label><button id="macro-read" class="button">读取</button><button id="macro-record" class="button">开始录制</button><label><input id="macro-timing" type="checkbox" checked> 记录间隔</label><button id="macro-clear" class="button">清空</button></div>
+<div id="macro-capture" class="tester-capture" tabindex="0">开始录制后在此输入；离开输入区会停止并释放按键。</div>
+<div class="toolbar"><label>等待 (ms) <input id="macro-wait" type="number" min="0" max="16383" value="100" required></label><button id="macro-wait-add" class="button">添加等待</button></div>
+<div class="scroll"><table class="tester-events"><thead><tr><th>序号</th><th>动作</th><th>参数</th><th>操作</th></tr></thead><tbody id="macro-actions"></tbody></table></div>
+<div class="rgb-footer"><p id="macro-status" role="status" class="state">先读取宏槽，再编辑和写入。只记录系统可见键码。</p><button id="macro-save" class="button primary" disabled>写入宏</button></div>
+</section>
 <section id="tester-panel" class="card" hidden>
 <div class="assignment-heading"><h2>Tester</h2><button id="tester-clear" class="button" type="button">清空</button></div>
 <div id="tester-capture" class="tester-capture" tabindex="0" aria-label="键盘测试输入区">点击此处后按键测试（Tab 会移动焦点，可再次点击继续）。</div>
@@ -61,6 +70,8 @@
 <label class="rgb-field" id="rgb-speed-field"><span>速度</span><select class="select" id="rgb-speed"><option value="0">慢</option><option value="1" selected>中</option><option value="2">快</option></select></label>
 <label class="rgb-field" id="rgb-dir-field"><span>方向</span><select class="select" id="rgb-dir"><option value="0">顺时针</option><option value="1">逆时针</option></select></label>
 <label class="rgb-field" id="rgb-color-field"><span>颜色</span><input class="input" id="rgb-color" type="color" value="#26c897"></label>
+<label class="rgb-field" id="rgb-random-field" hidden><span>随机颜色</span><span class="rgb-checkbox"><input id="rgb-random" type="checkbox">启用</span></label>
+<label class="rgb-field" id="rgb-duration-field" hidden><span>持续时间</span><select id="rgb-duration"><option value="0">短</option><option value="1" selected>中</option><option value="2">长</option></select></label>
 <label class="rgb-field" id="rgb-color2-field" hidden><span>第二色</span><input class="input" id="rgb-color2" type="color" value="#4569eb"></label>
 <label class="rgb-field" id="rgb-brightness-field"><span>亮度 (%)</span><input class="input" id="rgb-brightness" type="number" min="0" max="100" value="70" required></label>
 </div>
@@ -78,5 +89,5 @@
 <div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
 </section>
 </div></main>
-<script type="module" src="app.mjs?v=10"></script>
+<script type="module" src="app.mjs?v=11"></script>
 </body></html>

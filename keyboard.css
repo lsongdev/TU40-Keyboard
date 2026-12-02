@@ -97,3 +97,7 @@ body.app main .rgb-footer .state{flex:1 1 180px;margin:0;min-height:0;font-size:
 body.app main .rgb-footer button,body.app main .rgb-card .assignment-heading button{flex:0 0 auto;width:auto;min-height:38px;margin:0}
 @media(max-width:620px){body.app main .rgb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(max-width:350px){body.app main .rgb-grid{grid-template-columns:minmax(0,1fr)}}
+
+body.app main #macro-panel[hidden]{display:none!important}
+body.app main #macro-panel .tester-events button{width:auto;margin:0;padding:4px 8px}
+body.app main .app-header .header-actions{flex-wrap:wrap}

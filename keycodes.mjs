@@ -32,6 +32,8 @@ export function keyLabel(code) {
 export function shiftLegend(code) { return shifted.get(code) ?? ''; }
 
 const range = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
+const macroCodes = [...range(0x68,0x73), ...range(0xcc,0xdf)];
+macroCodes.forEach((code,i) => names.set(code, 'M'+(i+1)));
 export const keyGroups = [
   {name: '基础按键', codes: [0, ...range(4, 49), ...range(51, 57)]},
   {name: '修饰键', codes: range(224, 231)},
@@ -40,4 +42,5 @@ export const keyGroups = [
   {name: '连接通道', codes: range(0xba, 0xbf)},
   {name: 'RGB 背光', codes: [0x8b, 0x89, 0x87, 0x88, 0x8a]},
   {name: 'RGB 底灯', codes: [0xc5, 0xc3, 0xc1, 0xc2, 0xc4]},
+  {name: '宏', codes: macroCodes},
 ];
