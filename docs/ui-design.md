@@ -19,3 +19,5 @@ The public react and CSS entry points are used without a build step. This first 
 ## Safety and verification
 
 Keep protocol.mjs and rgb.mjs unchanged. Preserve profile backup, restore, confirmation, readback verification, RGB send and indicator readback. RGB drafts are not device readbacks. Test connected device behavior and real physical layouts before treating this phase as complete.
+
+General42's 42 active matrix positions are now established by the two matching [profile export samples](../examples/README.md). `layouts/general42.json` is a matrix-only mask with placeholder geometry, not yet wired into the UI. Physical dimensions, encoder placement, and LED mapping remain unverified.
