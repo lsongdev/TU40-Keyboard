@@ -107,6 +107,8 @@ function controls() {
   macros.render();
   connect.disabled = busy;
   byId('rgb-save').disabled = busy || !ready();
+  byId('rgb-copy-preset').disabled = busy || Number(preset.value) === presets.length;
+  byId('rgb-reset-preset').disabled = busy;
   byId('indicator-read').disabled = busy || !ready();
   for (const id of ['slot', 'on', 'position', 'color', 'level', 'save']) {
     byId('indicator-' + id).disabled = busy || !ready() || !indicatorBytes;
@@ -474,10 +476,16 @@ for (let i = 1; i <= 16; i++) preset.add(new Option(String(i), i));
 const random = byId('rgb-random'), duration = byId('rgb-duration'), extra = byId('rgb-extra');
 let bottomDraft = {effect:0,speed:1,color:'#26c897',color2:'#4569eb',extra:'',brightness:70};
 function palette(a){const result=[a.color,a.color2,...a.extra.trim().split(/\s+/).filter(Boolean)];if(result.length>16||result.some(c=>!/^#[0-9a-f]{6}$/i.test(c)))throw Error('颜色列表格式无效，最多 16 色');return result;}
-const presets = Array.from({ length: 16 }, () => ({
-  assignment: Array(48).fill(0),
-  zones: Array.from({ length: 5 }, () => ({ effect: 0, speed: 1, direction: 0, color: '#26c897', color2: '#4569eb', extra: '', random: false, duration: 1, brightness: 70 })),
-}));
+function createBacklightPreset() {
+  return {
+    assignment: Array(48).fill(0),
+    zones: Array.from({ length: 5 }, () => ({
+      effect: 0, speed: 1, direction: 0, color: '#26c897', color2: '#4569eb',
+      extra: '', random: false, duration: 1, brightness: 70,
+    })),
+  };
+}
+const presets = Array.from({ length: 16 }, createBacklightPreset);
 const activePreset = () => presets[Number(preset.value) - 1];
 const activeZone = () => activePreset().zones[Number(zonePick.value)];
 for (let i = 0; i < 5; i++) zonePick.add(new Option(String(i + 1), i));
@@ -497,6 +505,24 @@ function loadZone() {
 preset.onchange = () => {
   loadZone();
   redrawKeyboard();
+  controls();
+};
+byId('rgb-copy-preset').onclick = () => {
+  const current = Number(preset.value);
+  if (busy || current >= presets.length) return;
+  if (!confirm(`将预设 ${current} 的灯效和分区复制到预设 ${current + 1}，覆盖该槽的草稿？`)) return;
+  presets[current] = structuredClone(activePreset());
+  preset.value = String(current + 1);
+  preset.onchange();
+  rgbStatus.textContent = `已复制到预设 ${current + 1} 的草稿。`;
+};
+byId('rgb-reset-preset').onclick = () => {
+  const current = Number(preset.value);
+  if (busy || !confirm(`将预设 ${current} 的草稿重置为页面默认值？`)) return;
+  presets[current - 1] = createBacklightPreset();
+  zonePick.value = '0';
+  preset.onchange();
+  rgbStatus.textContent = `预设 ${current} 草稿已重置。`;
 };
 zonePick.onchange = loadZone;
 for (const [field, key] of [[effect, 'effect'], [speed, 'speed'], [direction, 'direction'],

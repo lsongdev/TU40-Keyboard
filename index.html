@@ -84,6 +84,7 @@
 <label class="rgb-field" id="rgb-zone-field"><span>编辑分区</span><select class="select" id="rgb-zone"></select></label>
 <label class="rgb-field"><span>当前按键 <strong id="selected-rgb-key">R0 C0</strong></span><select id="selected-zone" class="select"></select></label>
 </div>
+<div class="toolbar" aria-label="背光预设操作"><button type="button" class="button" id="rgb-copy-preset">复制到下一预设</button><button type="button" class="button" id="rgb-reset-preset">重置当前预设</button></div>
 <p class="rgb-hint">点击上方键帽可选择按键并分配分区。颜色仅为本地预设草稿，不代表设备读回值。</p>
 </div>
 <div class="rgb-grid rgb-parameters">
@@ -111,5 +112,5 @@
 <div class="rgb-footer"><p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p><button id="indicator-save" class="button primary" disabled>写入指示灯</button></div>
 </section>
 </div></main>
-<script type="module" src="app.mjs?v=20"></script>
+<script type="module" src="app.mjs?v=21"></script>
 </body></html>
