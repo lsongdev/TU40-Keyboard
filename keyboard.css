@@ -46,12 +46,25 @@ body.app main .assignment-heading{display:flex;align-items:center;justify-conten
 body.app main .assignment-heading h2{margin:0}
 body.app main .assignment-heading small{color:var(--color-text-muted)}
 body.app main .key-groups,body.app main .key-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-body.app main .key-groups{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--color-border-strong)}
-body.app main .key-groups button,body.app main .key-options button{margin:0;min-height:36px;min-width:40px;padding:6px 10px;width:auto}
-body.app main .key-groups button[aria-pressed="true"],body.app main .key-options button[aria-pressed="true"]{background:var(--color-primary,#2563eb);border-color:var(--color-primary,#2563eb);color:var(--color-on-primary,#fff)}
+body.app main nav.key-groups{box-sizing:border-box;width:100%;margin:0 0 16px;padding:0;gap:4px 16px;border:0;border-bottom:1px solid var(--color-border-strong)}
+body.app main nav.key-groups button.tab{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;box-sizing:border-box;width:auto;min-width:0;min-height:38px;margin:0;padding:8px 2px;background:transparent;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--color-text-muted);white-space:nowrap;font:inherit;cursor:pointer}
+body.app main nav.key-groups button.tab:hover{color:var(--color-primary,#2563eb)}
+body.app main nav.key-groups button.tab[aria-pressed="true"]{color:var(--color-primary,#2563eb);border-bottom-color:var(--color-primary,#2563eb);font-weight:600}
+body.app main nav.key-groups button.tab:focus-visible{outline:2px solid var(--color-primary,#2563eb);outline-offset:2px}
+body.app main .key-options button{margin:0;min-height:36px;min-width:40px;padding:6px 10px;width:auto}
+body.app main .key-options button[aria-pressed="true"]{background:var(--color-primary,#2563eb);border-color:var(--color-primary,#2563eb);color:var(--color-on-primary,#fff)}
 body.app main #profile-actions[hidden]{display:none}
 
-body.app main .layout-toolbar.keymap-context{margin:0 0 16px}
+body.app main .layout-toolbar.keymap-context{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--color-border-strong)}
+body.app main .keymap-context .choice-row:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:0}
+body.app main .keymap-context .choice-buttons{gap:6px}
+body.app main .keymap-context button.choice-button{min-width:38px;padding:5px 10px}
+@media(max-width:580px){
+  body.app main .layout-toolbar.keymap-context{align-items:flex-start}
+  body.app main .keymap-context .choice-row:not([hidden]){gap:8px}
+  body.app main .keymap-context button.choice-button{min-width:34px;padding:5px 8px}
+  body.app main nav.key-groups{gap:4px 12px}
+}
 
 /* System key tester. */
 body.app main #tester-panel[hidden]{display:none}

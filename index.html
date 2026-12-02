@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TU40M 键盘配置</title>
 <link rel="stylesheet" href="https://lsong.org/stylesheets/index.css">
-<link rel="stylesheet" href="keyboard.css?v=7">
+<link rel="stylesheet" href="keyboard.css?v=8">
 <body class="app"><main>
 <header class="app-header"><div><h1>TU40M 键盘配置</h1><p>TuStation USB · 键位矩阵编辑器</p></div><div class="header-actions"><nav class="tabs" aria-label="主功能">
 <button id="tab-keymap" class="tab" aria-selected="true">Keymap</button>
@@ -21,7 +21,7 @@
 <div class="choice-row" id="profile-field"><span>Profile</span><div class="choice-buttons" id="slot-buttons" role="group" aria-label="Profile"></div></div>
 <div class="choice-row" id="layer-field"><span>Layer</span><div class="choice-buttons" id="layer-buttons" role="group" aria-label="Layer"></div></div>
 </div>
-<div id="key-groups" class="key-groups" role="group" aria-label="功能分类"></div>
+<nav id="key-groups" class="tabs key-groups" aria-label="功能分类"></nav>
 <div id="key-options" class="key-options" role="group" aria-label="可分配按键"></div>
 <details><summary>高级 · 原始键码</summary><label>十六进制 <input class="input key" id="selected-code" pattern="[0-9a-fA-F]{1,4}" maxlength="4" required disabled></label></details>
 <details><summary>旋钮键码</summary><div class="scroll"><div id="rotary" class="rotary"></div></div></details></section>
@@ -66,5 +66,5 @@
 <button id="indicator-save" class="button primary" disabled>写入指示灯</button></nav>
 <p id="indicator-status" class="state" role="status">先读取键盘上的指示灯配置。</p></section>
 </div></main>
-<script type="module" src="app.mjs?v=7"></script>
+<script type="module" src="app.mjs?v=8"></script>
 </body></html>

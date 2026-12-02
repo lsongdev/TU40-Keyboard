@@ -78,6 +78,7 @@ const groupButtons = keyGroups.map((group, i) => {
     activeGroup = i;
     renderPalette();
   });
+  button.className = 'tab';
   groupHost.append(button);
   return button;
 });
